@@ -1,0 +1,119 @@
+using System.Drawing.Imaging;
+using SoftwareRendering.Starfield;
+using SoftwareRendering.SharedData;
+
+namespace SoftwareRendering
+{
+    public partial class Form1 : Form
+    {
+        private _3DStarfield _3dStarfield;
+        private long _previouisTime;
+        private float _delta;
+        private float _secondsCounter;
+
+        private int _pictureSizeX => SharedConstants.PictureSizeX;
+        private int _pictureSizeY => SharedConstants.PictureSizeY;
+        private int _defaultAlpha => SharedConstants.DefaultAlpha;
+        private int _maxARGBValue => SharedConstants.MaxARGBValue;
+
+        public Form1()
+        {
+            InitializeComponent();
+            Bitmap _imgBitmap = new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
+            pictureBox1.ClientSize = new Size(width: _pictureSizeX, height: _pictureSizeY);
+            _3dStarfield = new _3DStarfield(4000, 64f, 15f);
+            _secondsCounter = 0;
+
+            Application.Idle += HandleApplicationIdle;
+        }
+
+        void HandleApplicationIdle(object sender, EventArgs e)
+        {
+            UpdateApplication();
+        }
+
+        public void UpdateApplication()
+        {
+            UpdateDeltaTime();
+            UpdateStartfield();
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+        }
+
+        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void pictureBox1_Click(object sender, EventArgs e)
+        {
+        }
+
+        private void UpdateDeltaTime() 
+        {
+            long currentTime = GetTicks();
+            _delta = (float)((currentTime - _previouisTime) / 10000000.0);
+            if (_secondsCounter > 1)
+            {
+                textBox1.Text = "FPS: " + (1 / (_delta)).ToString();
+                _secondsCounter = 0;
+            }
+            else
+            {
+                _secondsCounter += _delta;
+            }
+            _previouisTime = currentTime;
+        }
+
+        private void RenderUpdate() 
+        {
+            PreRender();
+            Render();
+            PostRender();
+        }
+
+        private void PreRender()
+        {
+        }
+
+        private void Render() 
+        {
+            Bitmap _imgBitmap = GetBitmap();
+            for (int i = 0; i < _pictureSizeX; i++)
+            {
+                for (int j = 0; j < _pictureSizeY; j++)
+                {
+                    _imgBitmap.SetPixel(i, j, Color.FromArgb(
+                        alpha : _defaultAlpha,
+                        red : (int)(((1.0f * i) / _pictureSizeX) * _maxARGBValue),
+                        green : (int)(((1.0f * j) / _pictureSizeY) * _maxARGBValue),
+                        blue : (int)((1-((1.0f * (i + j)) / (_pictureSizeX + _pictureSizeY))) * _maxARGBValue)));
+                }
+            }
+            pictureBox1.Image = (Image)_imgBitmap;
+        }
+
+        private void PostRender()
+        {
+        }
+
+        private void UpdateStartfield()
+        {
+            Bitmap _imgBitmap = GetBitmap();
+            _3dStarfield.StarfieldUpdate(_delta, _imgBitmap);
+            pictureBox1.Image = (Image)_imgBitmap;
+        }
+
+        private long GetTicks()
+        {
+            return DateTime.Now.Ticks;
+        }
+
+        private Bitmap GetBitmap() 
+        {
+            return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppRgb);
+        }
+    }
+}
