@@ -1,0 +1,74 @@
+﻿namespace SoftwareRendering.Scan_Line_Rasterizer
+{
+    public class ScanLineRasterizer
+    {
+        private int[] _scanBuffer;
+        public ScanLineRasterizer(int height)
+        {
+            _scanBuffer = new int[height * 2];
+        }
+
+        public void DrawScanBuffer(int coordY, int minX, int maxX)
+        {
+            _scanBuffer[coordY * 2    ] = minX;
+            _scanBuffer[coordY * 2 + 1] = maxX;
+        }
+
+        public void FillShape(Bitmap bitmap, int minY, int maxY) 
+        {
+            for (int y = minY; y <= maxY; y++)
+            {
+                int minX = _scanBuffer[y * 2    ];
+                int maxX = _scanBuffer[y * 2 + 1];
+
+                for (int x = minX; x <= maxX; x++)
+                {
+                    bitmap.SetPixel(x, y, Color.White);
+                }
+            }
+        }
+
+        public void ScanTriangle(Vertex[] triangle)
+        {
+            Array.Sort(triangle, (v1, v2) => v1.Y.CompareTo(v2.Y));
+            Vertex max = triangle[2];
+            Vertex mid = triangle[1];
+            Vertex min = triangle[0];
+
+            int handednesss = IsOnLeft(min, max, mid) ? 1 : 0;
+
+            ScanConvertLine(min, max, handednesss);
+            ScanConvertLine(mid, max, 1 - handednesss);
+            ScanConvertLine(min, mid, 1 - handednesss);
+        }
+
+        private static bool IsOnLeft(Vertex lineStart, Vertex lineEnd, Vertex point)
+        {
+            //Calculates Signed Area of Parallelogram formed by lineStart => lineEnd and lineStart => point
+            float crossProduct = (lineEnd.X - lineStart.X) * (point.Y - lineStart.Y)
+                               - (lineEnd.Y - lineStart.Y) * (point.X - lineStart.X);
+            return crossProduct > 0; 
+        }
+
+        private void ScanConvertLine(Vertex minYVertex, Vertex maxYVertex, int handedness) 
+        {
+            int distY = (int)(maxYVertex.Y - minYVertex.Y);
+            int distX = (int)(maxYVertex.X - minYVertex.X);
+
+            if (distY <= 0)
+            {
+                return;
+            }
+
+            float slope = distY / distX;
+            float currX = minYVertex.X;
+
+            //Simplified Bresenham's Line Drawing Algorithm
+            for (int i = (int)minYVertex.Y; i < (int)maxYVertex.Y; i++)
+            {
+                _scanBuffer[i * 2 + handedness] = (int)currX;
+                currX += slope;
+            }
+        }
+    }
+}
