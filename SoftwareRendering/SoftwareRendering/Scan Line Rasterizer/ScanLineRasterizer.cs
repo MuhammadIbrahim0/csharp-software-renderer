@@ -60,7 +60,7 @@
                 return;
             }
 
-            float slope = distY / distX;
+            float slope = (float)distX / distY;
             float currX = minYVertex.X;
 
             //Simplified Bresenham's Line Drawing Algorithm
