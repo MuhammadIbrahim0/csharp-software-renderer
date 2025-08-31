@@ -27,7 +27,7 @@ namespace SoftwareRendering
 
             ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
             scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(100, 100), new Vertex(150, 0), new Vertex(80, 300) });
-            scanLineRasterizer.FillShape(_imgBitmap, 0, 300);
+            scanLineRasterizer.FillShape(_imgBitmap, 0, _pictureSizeY - 1);
             pictureBox1.Image = (Image)_imgBitmap;
 
             //Application.Idle += HandleApplicationIdle;
