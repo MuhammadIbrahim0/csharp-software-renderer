@@ -1,4 +1,7 @@
-﻿namespace SoftwareRendering.Scan_Line_Rasterizer
+﻿using SoftwareRendering.SharedData;
+using System.Numerics;
+
+namespace SoftwareRendering.Scan_Line_Rasterizer
 {
     public class ScanLineRasterizer
     {
@@ -30,12 +33,15 @@
 
         public void ScanTriangle(Vertex[] triangle)
         {
+            Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransfrom(
+                halfWidth: (SharedConstants.PictureSizeX - 1) / 2, 
+                halfHight: (SharedConstants.PictureSizeY - 1) / 2);
             Array.Sort(triangle, (v1, v2) => v1.Y.CompareTo(v2.Y));
-            Vertex max = triangle[2];
-            Vertex mid = triangle[1];
-            Vertex min = triangle[0];
+            Vertex max = triangle[2].Transform(screenSpaceTransform).PrespectiveDivide();
+            Vertex mid = triangle[1].Transform(screenSpaceTransform).PrespectiveDivide();
+            Vertex min = triangle[0].Transform(screenSpaceTransform).PrespectiveDivide();
 
-            int handednesss = IsOnLeft(min, max, mid) ? 1 : 0;
+            int handednesss = IsOnLeft(min, max, mid) ? 0 : 1;
 
             ScanConvertLine(min, max, handednesss);
             ScanConvertLine(mid, max, 1 - handednesss);
@@ -47,7 +53,7 @@
             //Calculates Signed Area of Parallelogram formed by lineStart => lineEnd and lineStart => point
             float crossProduct = (lineEnd.X - lineStart.X) * (point.Y - lineStart.Y)
                                - (lineEnd.Y - lineStart.Y) * (point.X - lineStart.X);
-            return crossProduct > 0; 
+            return crossProduct < 0; 
         }
 
         private void ScanConvertLine(Vertex minYVertex, Vertex maxYVertex, int handedness) 
@@ -60,7 +66,7 @@
                 return;
             }
 
-            float slope = distY / distX;
+            float slope = (float)distX / distY;
             float currX = minYVertex.X;
 
             //Simplified Bresenham's Line Drawing Algorithm

@@ -1,6 +1,7 @@
-using System.Drawing.Imaging;
-using SoftwareRendering.Starfield;
+using SoftwareRendering.Scan_Line_Rasterizer;
 using SoftwareRendering.SharedData;
+using SoftwareRendering.Starfield;
+using System.Drawing.Imaging;
 
 namespace SoftwareRendering
 {
@@ -19,12 +20,20 @@ namespace SoftwareRendering
         public Form1()
         {
             InitializeComponent();
-            Bitmap _imgBitmap = new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
+            Bitmap _imgBitmap = GetBitmap(); 
             pictureBox1.ClientSize = new Size(width: _pictureSizeX, height: _pictureSizeY);
-            _3dStarfield = new _3DStarfield(4000, 64f, 15f);
-            _secondsCounter = 0;
+            //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
+            //_secondsCounter = 0;
 
-            Application.Idle += HandleApplicationIdle;
+            ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
+            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-1, -1, 0), 
+                                                           new Vertex(0, 1, 0), 
+                                                           new Vertex(1, -1, 0) 
+            });
+            scanLineRasterizer.FillShape(_imgBitmap, 0, _pictureSizeY - 1);
+            pictureBox1.Image = (Image)_imgBitmap;
+
+            //Application.Idle += HandleApplicationIdle;
         }
 
         void HandleApplicationIdle(object sender, EventArgs e)
@@ -114,6 +123,7 @@ namespace SoftwareRendering
         private Bitmap GetBitmap() 
         {
             return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppRgb);
+            //new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
         }
     }
 }
