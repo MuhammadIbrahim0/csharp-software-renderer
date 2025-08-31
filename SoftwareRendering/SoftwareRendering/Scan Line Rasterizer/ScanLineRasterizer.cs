@@ -35,7 +35,7 @@
             Vertex mid = triangle[1];
             Vertex min = triangle[0];
 
-            int handednesss = IsOnLeft(min, max, mid) ? 1 : 0;
+            int handednesss = IsOnLeft(min, max, mid) ? 0 : 1;
 
             ScanConvertLine(min, max, handednesss);
             ScanConvertLine(mid, max, 1 - handednesss);
@@ -47,7 +47,7 @@
             //Calculates Signed Area of Parallelogram formed by lineStart => lineEnd and lineStart => point
             float crossProduct = (lineEnd.X - lineStart.X) * (point.Y - lineStart.Y)
                                - (lineEnd.Y - lineStart.Y) * (point.X - lineStart.X);
-            return crossProduct > 0; 
+            return crossProduct < 0; 
         }
 
         private void ScanConvertLine(Vertex minYVertex, Vertex maxYVertex, int handedness) 

@@ -20,7 +20,7 @@ namespace SoftwareRendering
         public Form1()
         {
             InitializeComponent();
-            Bitmap _imgBitmap = new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
+            Bitmap _imgBitmap = GetBitmap(); 
             pictureBox1.ClientSize = new Size(width: _pictureSizeX, height: _pictureSizeY);
             //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
             //_secondsCounter = 0;
@@ -120,6 +120,7 @@ namespace SoftwareRendering
         private Bitmap GetBitmap() 
         {
             return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppRgb);
+            //new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
         }
     }
 }
