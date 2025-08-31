@@ -1,16 +1,16 @@
 ﻿using SoftwareRendering.Scan_Line_Rasterizer;
 using System.Numerics;
 
-namespace SoftwareRendering
+namespace SoftwareRendering.Transform
 {
     public static class TransformHelper
     {
         public static Matrix4x4 InitScreenSpaceTransfrom(float halfWidth, float halfHight) 
         {
-            return new Matrix4x4(m11: halfWidth, m12: 0,            m13: 0,     m14: halfWidth,
-                                 m21: 0,         m22: halfHight,   m23: 0,     m24: halfHight,
-                                 m31: 0,         m32: 0,            m33: 1,     m34: 0,
-                                 m41: 0,         m42: 0,            m43: 0,     m44: 1);
+            return new Matrix4x4(m11: halfWidth, m12: 0,           m13: 0,     m14: halfWidth,
+                                 m21: 0,         m22: -halfHight,   m23: 0,     m24: halfHight,
+                                 m31: 0,         m32: 0,           m33: 1,     m34: 0,
+                                 m41: 0,         m42: 0,           m43: 0,     m44: 1);
         }
 
         public static Vertex Transform(Vector4 vector,  Matrix4x4 transform)
