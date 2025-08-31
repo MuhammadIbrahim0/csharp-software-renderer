@@ -1,7 +1,7 @@
 ﻿using SoftwareRendering.Scan_Line_Rasterizer;
 using System.Numerics;
 
-namespace SoftwareRendering
+namespace SoftwareRendering.Transform
 {
     public static class TransformHelper
     {
