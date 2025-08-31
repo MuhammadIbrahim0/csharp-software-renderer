@@ -34,12 +34,15 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         public void ScanTriangle(Vertex[] triangle)
         {
             Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransfrom(
-                halfWidth: (SharedConstants.PictureSizeX - 1) / 2, 
-                halfHight: (SharedConstants.PictureSizeY - 1) / 2);
-            Array.Sort(triangle, (v1, v2) => v1.Y.CompareTo(v2.Y));
-            Vertex max = triangle[2].Transform(screenSpaceTransform).PrespectiveDivide();
-            Vertex mid = triangle[1].Transform(screenSpaceTransform).PrespectiveDivide();
-            Vertex min = triangle[0].Transform(screenSpaceTransform).PrespectiveDivide();
+                halfWidth: ((float)SharedConstants.PictureSizeX - 1.0f) / 2.0f,
+                halfHight: ((float)SharedConstants.PictureSizeY - 1.0f) / 2.0f);
+            Vertex[] screenSpaceTriangle = new Vertex[] { triangle[0].Transform(screenSpaceTransform).PrespectiveDivide(),
+            triangle[1].Transform(screenSpaceTransform).PrespectiveDivide(),
+            triangle[2].Transform(screenSpaceTransform).PrespectiveDivide()};
+            Array.Sort(screenSpaceTriangle, (v1, v2) => v1.Y.CompareTo(v2.Y));
+            Vertex max = screenSpaceTriangle[2];
+            Vertex mid = screenSpaceTriangle[1];
+            Vertex min = screenSpaceTriangle[0];
 
             int handednesss = IsOnLeft(min, max, mid) ? 0 : 1;
 
