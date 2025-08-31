@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+﻿using System.Drawing.Drawing2D;
+using System.Numerics;
+using System.Runtime.Intrinsics;
 
 namespace SoftwareRendering.Scan_Line_Rasterizer
 {
@@ -20,7 +22,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public Vertex(float x, float y) 
         {
-            _pos = new Vector4(x, y, 0, 1);
+            _pos = new Vector4(x, y, 0.0f, 1.0f);
+        }
+
+        public Vertex(float x, float y, float z)
+        {
+            _pos = new Vector4(x, y, z, 1.0f);
         }
 
 
@@ -31,7 +38,13 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public Vertex Transform(Matrix4x4 transform) 
         {
-            return new Vertex(Vector4.Transform(_pos, transform));
+            return TransformHelper.Transform(_pos, transform);
+            //return new Vertex(Vector4.Transform(_pos, transform));
+        }
+
+        public Vertex PrespectiveDivide()
+        {
+            return new Vertex(TransformHelper.PrespectiveDivide(_pos));
         }
     }
 }
