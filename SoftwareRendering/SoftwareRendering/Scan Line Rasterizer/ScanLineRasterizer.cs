@@ -32,7 +32,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             }
         }
 
-        public void ScanTriangle(Vertex[] triangle)
+        public void ScanTriangle(Vertex[] triangle, Bitmap imgBitmap)
         {
             Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransfrom(
                 halfWidth: ((float)SharedConstants.PictureSizeX - 1.0f) / 2.0f,
@@ -50,6 +50,8 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             ScanConvertLine(min, max, handednesss);
             ScanConvertLine(mid, max, 1 - handednesss);
             ScanConvertLine(min, mid, 1 - handednesss);
+
+            FillShape(imgBitmap, (int)MathF.Ceiling(min.Y), (int)MathF.Ceiling(max.Y));
         }
 
         private static bool IsOnLeft(Vertex lineStart, Vertex lineEnd, Vertex point)

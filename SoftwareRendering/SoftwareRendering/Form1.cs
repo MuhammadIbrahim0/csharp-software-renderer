@@ -29,8 +29,7 @@ namespace SoftwareRendering
             scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-1, -1, 0), 
                                                            new Vertex(0, 1, 0), 
                                                            new Vertex(1, -1, 0) 
-            });
-            scanLineRasterizer.FillShape(_imgBitmap, (int)MathF.Ceiling(0), (int)MathF.Ceiling(_pictureSizeY - 1));
+            }, _imgBitmap);
             pictureBox1.Image = (Image)_imgBitmap;
 
             //Application.Idle += HandleApplicationIdle;
