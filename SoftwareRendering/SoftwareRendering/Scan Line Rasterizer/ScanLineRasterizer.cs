@@ -62,6 +62,11 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         private void ScanConvertLine(Vertex minYVertex, Vertex maxYVertex, int handedness) 
         {
+            int yStart  = (int)MathF.Ceiling(minYVertex.Y);
+            int yEnd    = (int)MathF.Ceiling(maxYVertex.Y);
+            int xStart  = (int)MathF.Ceiling(minYVertex.X);
+            int xEnd    = (int)MathF.Ceiling(maxYVertex.X);
+
             int distY = (int)(maxYVertex.Y - minYVertex.Y);
             int distX = (int)(maxYVertex.X - minYVertex.X);
 
@@ -71,12 +76,13 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             }
 
             float slope = (float)distX / distY;
-            float currX = minYVertex.X;
+            float yPrestep = (float)yStart - minYVertex.Y;
+            float currX = minYVertex.X + yPrestep * slope;
 
             //Simplified Bresenham's Line Drawing Algorithm
             for (int i = (int)minYVertex.Y; i < (int)maxYVertex.Y; i++)
             {
-                _scanBuffer[i * 2 + handedness] = (int)currX;
+                _scanBuffer[i * 2 + handedness] = (int)MathF.Ceiling(currX);
                 currX += slope;
             }
         }
