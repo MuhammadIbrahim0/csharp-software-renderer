@@ -25,7 +25,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 int minX = _scanBuffer[y * 2    ];
                 int maxX = _scanBuffer[y * 2 + 1];
 
-                for (int x = minX; x <= maxX; x++)
+                for (int x = minX; x < maxX; x++)
                 {
                     bitmap.SetPixel(x, y, Color.White);
                 }
@@ -82,7 +82,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             float currX = minYVertex.X + yPrestep * slope;
 
             //Simplified Bresenham's Line Drawing Algorithm
-            for (int i = (int)minYVertex.Y; i < (int)maxYVertex.Y; i++)
+            for (int i = yStart; i < yEnd; i++)
             {
                 _scanBuffer[i * 2 + handedness] = (int)MathF.Ceiling(currX);
                 currX += slope;
