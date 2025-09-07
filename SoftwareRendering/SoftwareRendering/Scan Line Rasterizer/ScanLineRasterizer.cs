@@ -1,5 +1,6 @@
 ﻿using SoftwareRendering.SharedData;
 using SoftwareRendering.Transform;
+using System.Drawing;
 using System.Numerics;
 
 namespace SoftwareRendering.Scan_Line_Rasterizer
@@ -45,13 +46,53 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             Vertex mid = screenSpaceTriangle[1];
             Vertex min = screenSpaceTriangle[0];
 
-            int handednesss = IsOnLeft(min, max, mid) ? 0 : 1;
+            ScanConvertTriangle(min, mid, max, IsOnLeft(min, max, mid), imgBitmap);
+        }
 
-            ScanConvertLine(min, max, handednesss);
-            ScanConvertLine(mid, max, 1 - handednesss);
-            ScanConvertLine(min, mid, 1 - handednesss);
+        public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, int handedness)
+        {
+            ScanConvertLine(min, max, handedness);
+            ScanConvertLine(mid, max, 1 - handedness);
+            ScanConvertLine(min, mid, 1 - handedness);
+        }
 
-            FillShape(imgBitmap, (int)MathF.Ceiling(min.Y), (int)MathF.Ceiling(max.Y));
+        public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, bool handedness, Bitmap bitmap)
+        {
+            Edge minToMax = new Edge(min, max);
+            Edge midToMax= new Edge(mid, max);
+            Edge minToMid = new Edge(min, mid);
+
+            Edge left = handedness ? minToMid : minToMax;
+            Edge right = handedness ? minToMax : minToMid;
+            int start = minToMid.YStart;
+            int end = minToMid.YEnd;
+            for (int i = start; i < end; i++)
+            {
+                DrawScanLine(left, right, i, bitmap);
+                left.Step();
+                right.Step();
+            }
+
+            left = handedness ? midToMax : minToMax;
+            right = handedness ? minToMax : midToMax;
+            start = midToMax.YStart;
+            end = midToMax.YEnd;
+            for (int i = start; i < end; i++)
+            {
+                DrawScanLine(left, right, i, bitmap);
+                left.Step();
+                right.Step();
+            }
+        }
+
+        private void DrawScanLine(Edge left, Edge right, int y, Bitmap bitmap)
+        {
+            int min = (int)MathF.Ceiling(left.X);
+            int max = (int)MathF.Ceiling(right.X);
+            for (int i = min; i < max; i++) 
+            {
+                bitmap.SetPixel(i, y, Color.White);
+            }
         }
 
         private static bool IsOnLeft(Vertex lineStart, Vertex lineEnd, Vertex point)
@@ -59,7 +100,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             //Calculates Signed Area of Parallelogram formed by lineStart => lineEnd and lineStart => point
             float crossProduct = (lineEnd.X - lineStart.X) * (point.Y - lineStart.Y)
                                - (lineEnd.Y - lineStart.Y) * (point.X - lineStart.X);
-            return crossProduct < 0; 
+            return crossProduct >= 0; 
         }
 
         private void ScanConvertLine(Vertex minYVertex, Vertex maxYVertex, int handedness) 
