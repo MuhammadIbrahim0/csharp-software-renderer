@@ -8,6 +8,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
     public class Vertex
     {
         Vector4 _pos;
+        Color _color;
 
         public float X   
         {
@@ -21,31 +22,32 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             set { _pos.Y = value; }
         }
 
-        public Vertex(float x, float y) 
+        public Color Color
         {
-            _pos = new Vector4(x, y, 0.0f, 1.0f);
+            get { return _color; }
+            set { _color = value; }
         }
 
-        public Vertex(float x, float y, float z)
+        public Vertex(float x, float y, float z, Color color)
         {
             _pos = new Vector4(x, y, z, 1.0f);
+            _color = color;
         }
 
-
-        public Vertex(Vector4 pos)
+        public Vertex(Vector4 pos, Color color)
         {
             _pos = pos;
+            _color = color;
         }
 
         public Vertex Transform(Matrix4x4 transform) 
         {
-            return TransformHelper.Transform(_pos, transform);
-            //return new Vertex(Vector4.Transform(_pos, transform));
+            return new Vertex(TransformHelper.Transform(_pos, transform), _color);
         }
 
         public Vertex PrespectiveDivide()
         {
-            return new Vertex(TransformHelper.PrespectiveDivide(_pos));
+            return new Vertex(TransformHelper.PrespectiveDivide(_pos), _color);
         }
     }
 }
