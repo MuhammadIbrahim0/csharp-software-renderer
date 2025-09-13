@@ -58,9 +58,10 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, bool handedness, Bitmap bitmap)
         {
-            Edge minToMax = new Edge(min, max);
-            Edge midToMax= new Edge(mid, max);
-            Edge minToMid = new Edge(min, mid);
+            Gradient colorGradient = new Gradient(min, mid, max);
+            Edge minToMax = new Edge(colorGradient, min, max, 0);
+            Edge midToMax = new Edge(colorGradient, mid, max, 1);
+            Edge minToMid = new Edge(colorGradient, min, mid, 0);
 
             Edge left = handedness ? minToMid : minToMax;
             Edge right = handedness ? minToMax : minToMid;
@@ -68,7 +69,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             int end = minToMid.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(left, right, i, bitmap);
+                DrawScanLine(colorGradient, left, right, i, bitmap);
                 left.Step();
                 right.Step();
             }
@@ -79,19 +80,33 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             end = midToMax.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(left, right, i, bitmap);
+                DrawScanLine(colorGradient, left, right, i, bitmap);
                 left.Step();
                 right.Step();
             }
         }
 
-        private void DrawScanLine(Edge left, Edge right, int y, Bitmap bitmap)
+        private void DrawScanLine(Gradient gradient, Edge left, Edge right, int y, Bitmap bitmap)
         {
             int min = (int)MathF.Ceiling(left.X);
             int max = (int)MathF.Ceiling(right.X);
+            float xPrestep = min - left.X;
+            Vector4 minColor = left.Color + (gradient.XStep * xPrestep);
+            Vector4 maxColor = right.Color;
+
+            float lerpAmount = 0f;
+            float lerpStep = 1f / (max - min);
+
             for (int i = min; i < max; i++) 
             {
-                bitmap.SetPixel(i, y, Color.White);
+                Vector4 color = Vector4.Lerp(minColor, maxColor, lerpAmount);
+                Color pixelColor = Color.FromArgb(
+                    (int)(color.W * 255f + 0.5f),  // Alpha
+                    (int)(color.X * 255f + 0.5f),  // Red
+                    (int)(color.Y * 255f + 0.5f),  // Green
+                    (int)(color.Z * 255f + 0.5f)); // Blue
+                bitmap.SetPixel(i, y, pixelColor);
+                lerpAmount += lerpStep;
             }
         }
 

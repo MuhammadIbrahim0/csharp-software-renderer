@@ -1,4 +1,6 @@
-﻿namespace SoftwareRendering.Scan_Line_Rasterizer
+﻿using System.Numerics;
+
+namespace SoftwareRendering.Scan_Line_Rasterizer
 {
     public class Edge
     {
@@ -7,26 +9,36 @@
         private int _yStart;
         private int _yEnd;
 
+        private Vector4 _color;
+        private Vector4 _colorStep;
+
         public float X => _x;
         public int YStart => _yStart;
         public int YEnd => _yEnd;
+        public Vector4 Color => _color;
 
-        public Edge(Vertex minYVert, Vertex maxYVert)
+        public Edge(Gradient gradient, Vertex min, Vertex max, int minIndex)
         {
-            _yStart = (int)MathF.Ceiling(minYVert.Y);
-            _yEnd = (int)MathF.Ceiling(maxYVert.Y);
+            _yStart = (int)MathF.Ceiling(min.Y);
+            _yEnd = (int)MathF.Ceiling(max.Y);
 
-            int distY = (int)(maxYVert.Y - minYVert.Y);
-            int distX = (int)(maxYVert.X - minYVert.X);
+            int distY = (int)(max.Y - min.Y);
+            int distX = (int)(max.X - min.X);
 
-            float yPrestep = (float)_yStart - minYVert.Y;
+            float yPrestep = (float)_yStart - min.Y;
             _slope = (float)distX / distY;            
-            _x = minYVert.X + yPrestep * _slope;
+            _x = min.X + yPrestep * _slope;
+
+            float xPrestep = _x - min.X;
+
+            _color = (gradient.Color(minIndex) + (gradient.YStep * yPrestep)) + (gradient.XStep * xPrestep);
+            _colorStep = gradient.YStep + gradient.XStep * _slope;
         }
 
         public void Step() 
         {
             _x += _slope;
+            _color += _colorStep;
         }
     }
 }

@@ -8,7 +8,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
     public class Vertex
     {
         Vector4 _pos;
-        Color _color;
+        Vector4 _color;
 
         public float X   
         {
@@ -22,19 +22,19 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             set { _pos.Y = value; }
         }
 
-        public Color Color
+        public Vector4 Color
         {
             get { return _color; }
             set { _color = value; }
         }
 
-        public Vertex(float x, float y, float z, Color color)
+        public Vertex(float x, float y, float z, Vector4 color)
         {
             _pos = new Vector4(x, y, z, 1.0f);
             _color = color;
         }
 
-        public Vertex(Vector4 pos, Color color)
+        public Vertex(Vector4 pos, Vector4 color)
         {
             _pos = pos;
             _color = color;
