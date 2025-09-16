@@ -33,7 +33,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             }
         }
 
-        public void ScanTriangle(Vertex[] triangle, Bitmap imgBitmap)
+        public void ScanTriangle(Vertex[] triangle, Bitmap texture, Bitmap imgBitmap)
         {
             Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransfrom(
                 halfWidth: ((float)SharedConstants.PictureSizeX - 1.0f) / 2.0f,
@@ -46,7 +46,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             Vertex mid = screenSpaceTriangle[1];
             Vertex min = screenSpaceTriangle[0];
 
-            ScanConvertTriangle(min, mid, max, IsOnLeft(min, max, mid), imgBitmap);
+            ScanConvertTriangle(min, mid, max, IsOnLeft(min, max, mid), texture, imgBitmap);
         }
 
         public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, int handedness)
@@ -56,7 +56,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             ScanConvertLine(min, mid, 1 - handedness);
         }
 
-        public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, bool handedness, Bitmap bitmap)
+        public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, bool handedness, Bitmap texture, Bitmap bitmap)
         {
             Gradient colorGradient = new Gradient(min, mid, max);
             Edge minToMax = new Edge(colorGradient, min, max, 0);
@@ -69,7 +69,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             int end = minToMid.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(colorGradient, left, right, i, bitmap);
+                DrawScanLine(colorGradient, left, right, i, texture, bitmap);
                 left.Step();
                 right.Step();
             }
@@ -80,31 +80,29 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             end = midToMax.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(colorGradient, left, right, i, bitmap);
+                DrawScanLine(colorGradient, left, right, i, texture, bitmap);
                 left.Step();
                 right.Step();
             }
         }
 
-        private void DrawScanLine(Gradient gradient, Edge left, Edge right, int y, Bitmap bitmap)
+        private void DrawScanLine(Gradient gradient, Edge left, Edge right, int y, Bitmap texture, Bitmap bitmap)
         {
             int min = (int)MathF.Ceiling(left.X);
             int max = (int)MathF.Ceiling(right.X);
             float xPrestep = min - left.X;
-            Vector4 minColor = left.Color + (gradient.XStep * xPrestep);
-            Vector4 maxColor = right.Color;
+            Vector4 minTextCoord = left.Color + (gradient.XStep * xPrestep);
+            Vector4 maxTextCoord = right.Color;
 
             float lerpAmount = 0f;
             float lerpStep = 1f / (max - min);
 
             for (int i = min; i < max; i++) 
             {
-                Vector4 color = Vector4.Lerp(minColor, maxColor, lerpAmount);
-                Color pixelColor = Color.FromArgb(
-                    (int)(color.W * 255f + 0.5f),  // Alpha
-                    (int)(color.X * 255f + 0.5f),  // Red
-                    (int)(color.Y * 255f + 0.5f),  // Green
-                    (int)(color.Z * 255f + 0.5f)); // Blue
+                Vector4 textCoord = Vector4.Lerp(minTextCoord, maxTextCoord, lerpAmount);
+                int srcCoordX = (int)((texture.Width - 1) * textCoord.X);
+                int srcCoordY = (int)((texture.Height - 1) * textCoord.Y);
+                Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
                 bitmap.SetPixel(i, y, pixelColor);
                 lerpAmount += lerpStep;
             }

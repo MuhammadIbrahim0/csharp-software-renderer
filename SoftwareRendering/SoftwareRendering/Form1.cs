@@ -26,11 +26,12 @@ namespace SoftwareRendering
             //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
             //_secondsCounter = 0;
 
+            Bitmap _texture = GetTexture();
             ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
-            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-1,   -1, 0, new Vector4(1f ,0, 0, 1f)),
-                                                           new Vertex(0,    1,  0, new Vector4(0, 1f, 0, 1f)),
-                                                           new Vertex(1,    0,  0, new Vector4(0, 0, 1f, 1f))
-            }, _imgBitmap);
+            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-0.3f,        1,      0, new Vector4(0,   1,  0,  1f)),
+                                                           new Vertex(1,            1,      0, new Vector4(1,   1,  0,  1f)),
+                                                           new Vertex(1,            -1,     0, new Vector4(1,   0,  1f, 1f))
+            }, _texture, _imgBitmap);
             pictureBox1.Image = (Image)_imgBitmap;
 
             //Application.Idle += HandleApplicationIdle;
@@ -124,6 +125,28 @@ namespace SoftwareRendering
         {
             return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
             //new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
+        }
+
+        private Bitmap GetTexture()
+        {
+            int height = 5;
+            int width = 5;
+            Bitmap texture = new Bitmap(width: 5, height: 5, format: PixelFormat.Format32bppArgb);
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    if ((x % 2 == 0 && y % 2 != 0) || (x % 2 != 0 && y % 2 == 0))
+                    {
+                        texture.SetPixel(x, y, Color.Black);
+                    }
+                    else 
+                    {
+                        texture.SetPixel(x, y, Color.White);
+                    }
+                }
+            }
+            return texture;
         }
     }
 }
