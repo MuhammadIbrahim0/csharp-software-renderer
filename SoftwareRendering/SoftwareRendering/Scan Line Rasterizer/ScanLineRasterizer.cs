@@ -58,10 +58,10 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, bool handedness, Bitmap texture, Bitmap bitmap)
         {
-            Gradient colorGradient = new Gradient(min, mid, max);
-            Edge minToMax = new Edge(colorGradient, min, max, 0);
-            Edge midToMax = new Edge(colorGradient, mid, max, 1);
-            Edge minToMid = new Edge(colorGradient, min, mid, 0);
+            Gradient textCoordGradient = new Gradient(min, mid, max);
+            Edge minToMax = new Edge(textCoordGradient, min, max, 0);
+            Edge midToMax = new Edge(textCoordGradient, mid, max, 1);
+            Edge minToMid = new Edge(textCoordGradient, min, mid, 0);
 
             Edge left = handedness ? minToMid : minToMax;
             Edge right = handedness ? minToMax : minToMid;
@@ -69,7 +69,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             int end = minToMid.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(colorGradient, left, right, i, texture, bitmap);
+                DrawScanLine(textCoordGradient, left, right, i, texture, bitmap);
                 left.Step();
                 right.Step();
             }
@@ -80,7 +80,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             end = midToMax.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(colorGradient, left, right, i, texture, bitmap);
+                DrawScanLine(textCoordGradient, left, right, i, texture, bitmap);
                 left.Step();
                 right.Step();
             }
@@ -91,8 +91,8 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             int min = (int)MathF.Ceiling(left.X);
             int max = (int)MathF.Ceiling(right.X);
             float xPrestep = min - left.X;
-            Vector4 minTextCoord = left.Color + (gradient.XStep * xPrestep);
-            Vector4 maxTextCoord = right.Color;
+            Vector4 minTextCoord = left.TextCoord + (gradient.XStep * xPrestep);
+            Vector4 maxTextCoord = right.TextCoord;
 
             float lerpAmount = 0f;
             float lerpStep = 1f / (max - min);

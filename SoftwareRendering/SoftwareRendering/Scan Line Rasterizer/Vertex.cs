@@ -22,22 +22,22 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             set { _pos.Y = value; }
         }
 
-        public Vector4 Color
+        public Vector4 TextCoord
         {
             get { return _textCoord; }
             set { _textCoord = value; }
         }
 
-        public Vertex(float x, float y, float z, Vector4 color)
+        public Vertex(float x, float y, float z, Vector4 textCoord)
         {
             _pos = new Vector4(x, y, z, 1.0f);
-            _textCoord = color;
+            _textCoord = textCoord;
         }
 
-        public Vertex(Vector4 pos, Vector4 color)
+        public Vertex(Vector4 pos, Vector4 textCoord)
         {
             _pos = pos;
-            _textCoord = color;
+            _textCoord = textCoord;
         }
 
         public Vertex Transform(Matrix4x4 transform) 

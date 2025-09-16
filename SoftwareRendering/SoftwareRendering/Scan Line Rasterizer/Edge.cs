@@ -9,13 +9,13 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         private int _yStart;
         private int _yEnd;
 
-        private Vector4 _color;
-        private Vector4 _colorStep;
+        private Vector4 _textCoord;
+        private Vector4 _textCoordStep;
 
         public float X => _x;
         public int YStart => _yStart;
         public int YEnd => _yEnd;
-        public Vector4 Color => _color;
+        public Vector4 TextCoord => _textCoord;
 
         public Edge(Gradient gradient, Vertex min, Vertex max, int minIndex)
         {
@@ -31,14 +31,14 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             float xPrestep = _x - min.X;
 
-            _color = (gradient.Color(minIndex) + (gradient.YStep * yPrestep)) + (gradient.XStep * xPrestep);
-            _colorStep = gradient.YStep + gradient.XStep * _slope;
+            _textCoord = (gradient.TextCoord(minIndex) + (gradient.YStep * yPrestep)) + (gradient.XStep * xPrestep);
+            _textCoordStep = gradient.YStep + gradient.XStep * _slope;
         }
 
         public void Step() 
         {
             _x += _slope;
-            _color += _colorStep;
+            _textCoord += _textCoordStep;
         }
     }
 }
