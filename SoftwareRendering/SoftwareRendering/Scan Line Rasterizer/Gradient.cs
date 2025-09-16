@@ -4,13 +4,13 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 {
     public class Gradient
     {
-        Vector4[] _textCoord;
-        Vector4 _xStep;
-        Vector4 _yStep;
+        Vector2[] _textCoord;
+        Vector2 _xStep;
+        Vector2 _yStep;
 
-        public Vector4 TextCoord(int index) => _textCoord[index];
-        public Vector4 XStep => _xStep;
-        public Vector4 YStep => _yStep;
+        public Vector2 TextCoord(int index) => _textCoord[index];
+        public Vector2 XStep => _xStep;
+        public Vector2 YStep => _yStep;
 
         public Gradient(Vertex min, Vertex mid, Vertex max) 
         {
@@ -18,7 +18,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             float oneOverDx = 1.0f / dx;
             float oneOverDy = -oneOverDx;
 
-            _textCoord = new Vector4[3];
+            _textCoord = new Vector2[3];
             _textCoord[0] = min.TextCoord;
             _textCoord[1] = mid.TextCoord;
             _textCoord[2] = max.TextCoord;

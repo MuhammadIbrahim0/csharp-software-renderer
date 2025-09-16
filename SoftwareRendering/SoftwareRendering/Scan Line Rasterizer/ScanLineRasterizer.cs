@@ -91,15 +91,15 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             int min = (int)MathF.Ceiling(left.X);
             int max = (int)MathF.Ceiling(right.X);
             float xPrestep = min - left.X;
-            Vector4 minTextCoord = left.TextCoord + (gradient.XStep * xPrestep);
-            Vector4 maxTextCoord = right.TextCoord;
+            Vector2 minTextCoord = left.TextCoord + (gradient.XStep * xPrestep);
+            Vector2 maxTextCoord = right.TextCoord;
 
             float lerpAmount = 0f;
             float lerpStep = 1f / (max - min);
 
             for (int i = min; i < max; i++) 
             {
-                Vector4 textCoord = Vector4.Lerp(minTextCoord, maxTextCoord, lerpAmount);
+                Vector2 textCoord = Vector2.Lerp(minTextCoord, maxTextCoord, lerpAmount);
                 int srcCoordX = (int)((texture.Width - 1) * textCoord.X);
                 int srcCoordY = (int)((texture.Height - 1) * textCoord.Y);
                 Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);

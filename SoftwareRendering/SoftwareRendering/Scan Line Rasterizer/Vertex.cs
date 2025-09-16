@@ -8,7 +8,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
     public class Vertex
     {
         Vector4 _pos;
-        Vector4 _textCoord;
+        Vector2 _textCoord;
 
         public float X   
         {
@@ -22,19 +22,19 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             set { _pos.Y = value; }
         }
 
-        public Vector4 TextCoord
+        public Vector2 TextCoord
         {
             get { return _textCoord; }
             set { _textCoord = value; }
         }
 
-        public Vertex(float x, float y, float z, Vector4 textCoord)
+        public Vertex(float x, float y, float z, Vector2 textCoord)
         {
             _pos = new Vector4(x, y, z, 1.0f);
             _textCoord = textCoord;
         }
 
-        public Vertex(Vector4 pos, Vector4 textCoord)
+        public Vertex(Vector4 pos, Vector2 textCoord)
         {
             _pos = pos;
             _textCoord = textCoord;

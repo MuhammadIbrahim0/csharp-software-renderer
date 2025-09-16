@@ -9,13 +9,13 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         private int _yStart;
         private int _yEnd;
 
-        private Vector4 _textCoord;
-        private Vector4 _textCoordStep;
+        private Vector2 _textCoord;
+        private Vector2 _textCoordStep;
 
         public float X => _x;
         public int YStart => _yStart;
         public int YEnd => _yEnd;
-        public Vector4 TextCoord => _textCoord;
+        public Vector2 TextCoord => _textCoord;
 
         public Edge(Gradient gradient, Vertex min, Vertex max, int minIndex)
         {

@@ -28,9 +28,9 @@ namespace SoftwareRendering
 
             Bitmap _texture = GetTexture();
             ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
-            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-0.3f,        1,      0, new Vector4(0,   1,  0,  1f)),
-                                                           new Vertex(1,            1,      0, new Vector4(1,   1,  0,  1f)),
-                                                           new Vertex(1,            -1,     0, new Vector4(1,   0,  1f, 1f))
+            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-0.3f,        1,      0, new Vector2(0,   1)),
+                                                           new Vertex(1,            1,      0, new Vector2(1,   1)),
+                                                           new Vertex(1,            -1,     0, new Vector2(1,   0))
             }, _texture, _imgBitmap);
             pictureBox1.Image = (Image)_imgBitmap;
 
