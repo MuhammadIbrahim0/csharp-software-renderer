@@ -69,7 +69,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             int end = minToMid.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(textCoordGradient, left, right, i, texture, bitmap);
+                DrawScanLine(left, right, i, texture, bitmap);
                 left.Step();
                 right.Step();
             }
@@ -80,31 +80,29 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             end = midToMax.YEnd;
             for (int i = start; i < end; i++)
             {
-                DrawScanLine(textCoordGradient, left, right, i, texture, bitmap);
+                DrawScanLine(left, right, i, texture, bitmap);
                 left.Step();
                 right.Step();
             }
         }
 
-        private void DrawScanLine(Gradient gradient, Edge left, Edge right, int y, Bitmap texture, Bitmap bitmap)
+        private void DrawScanLine(Edge left, Edge right, int y, Bitmap texture, Bitmap bitmap)
         {
             int min = (int)MathF.Ceiling(left.X);
             int max = (int)MathF.Ceiling(right.X);
             float xPrestep = min - left.X;
-            Vector2 minTextCoord = left.TextCoord + (gradient.XStep * xPrestep);
-            Vector2 maxTextCoord = right.TextCoord;
 
-            float lerpAmount = 0f;
-            float lerpStep = 1f / (max - min);
+            float xDist = right.X - left.X;
+            Vector2 textCoordStep = (right.TextCoord - left.TextCoord) / xDist;
+            Vector2 textCoord = left.TextCoord + (textCoordStep * xPrestep);
 
             for (int i = min; i < max; i++) 
             {
-                Vector2 textCoord = Vector2.Lerp(minTextCoord, maxTextCoord, lerpAmount);
-                int srcCoordX = (int)((texture.Width - 1) * textCoord.X);
-                int srcCoordY = (int)((texture.Height - 1) * textCoord.Y);
+                int srcCoordX = (int)((texture.Width    - 1)    *   textCoord.X);
+                int srcCoordY = (int)((texture.Height   - 1)    *   textCoord.Y);
                 Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
                 bitmap.SetPixel(i, y, pixelColor);
-                lerpAmount += lerpStep;
+                textCoord += textCoordStep;
             }
         }
 

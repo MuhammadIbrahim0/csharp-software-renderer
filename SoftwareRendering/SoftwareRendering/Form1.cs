@@ -129,9 +129,9 @@ namespace SoftwareRendering
 
         private Bitmap GetTexture()
         {
-            int height = 5;
-            int width = 5;
-            Bitmap texture = new Bitmap(width: 5, height: 5, format: PixelFormat.Format32bppArgb);
+            int height = 10;
+            int width = 10;
+            Bitmap texture = new Bitmap(width, height, format: PixelFormat.Format32bppArgb);
             for (int x = 0; x < width; x++)
             {
                 for (int y = 0; y < height; y++)
