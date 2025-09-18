@@ -94,15 +94,20 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             float xDist = right.X - left.X;
             Vector2 textCoordStep = (right.TextCoord - left.TextCoord) / xDist;
+            float oneOverZStep = (right.OneOverZ - left.OneOverZ) / xDist;
+
             Vector2 textCoord = left.TextCoord + (textCoordStep * xPrestep);
+            float oneOverZ = left.OneOverZ + (oneOverZStep * xPrestep);
 
             for (int i = min; i < max; i++) 
             {
-                int srcCoordX = (int)((texture.Width    - 1)    *   textCoord.X);
-                int srcCoordY = (int)((texture.Height   - 1)    *   textCoord.Y);
+                float z = 1.0f / oneOverZ;
+                int srcCoordX = (int)((texture.Width    - 1) * (textCoord.X * z));
+                int srcCoordY = (int)((texture.Height   - 1) * (textCoord.Y * z));
                 Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
                 bitmap.SetPixel(i, y, pixelColor);
                 textCoord += textCoordStep;
+                oneOverZ += oneOverZStep;
             }
         }
 

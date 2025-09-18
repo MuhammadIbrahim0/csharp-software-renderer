@@ -12,10 +12,15 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         private Vector2 _textCoord;
         private Vector2 _textCoordStep;
 
+        private float _oneOverZ;
+        private float _oneOverZStep;
+
+
         public float X => _x;
         public int YStart => _yStart;
         public int YEnd => _yEnd;
         public Vector2 TextCoord => _textCoord;
+        public float OneOverZ => _oneOverZ;
 
         public Edge(Gradient gradient, Vertex min, Vertex max, int minIndex)
         {
@@ -31,8 +36,11 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             float xPrestep = _x - min.X;
 
-            _textCoord = (gradient.TextCoord(minIndex) + (gradient.YStep * yPrestep)) + (gradient.XStep * xPrestep);
-            _textCoordStep = gradient.YStep + gradient.XStep * _slope;
+            _textCoord = (gradient.TextCoord(minIndex) + (gradient.TextCoordYStep * yPrestep)) + (gradient.TextCoordXStep * xPrestep);
+            _textCoordStep = gradient.TextCoordYStep + gradient.TextCoordXStep * _slope;
+
+            _oneOverZ = (gradient.OneOverZ(minIndex) + (gradient.OneOverZYStep * yPrestep)) + (gradient.OneOverZXStep * xPrestep);
+            _oneOverZStep = gradient.OneOverZYStep + gradient.OneOverZXStep * _slope;
         }
 
         public void Step() 

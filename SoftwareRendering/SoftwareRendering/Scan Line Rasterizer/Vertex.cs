@@ -22,6 +22,18 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             set { _pos.Y = value; }
         }
 
+        public float Z
+        {
+            get { return _pos.Z; }
+            set { _pos.Z = value; }
+        }
+
+        public float W
+        {
+            get { return _pos.W; }
+            set { _pos.W = value; }
+        }
+
         public Vector2 TextCoord
         {
             get { return _textCoord; }

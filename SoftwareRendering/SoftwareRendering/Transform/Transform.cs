@@ -25,7 +25,7 @@ namespace SoftwareRendering.Transform
 
         public static Vector4 PrespectiveDivide(Vector4 vector)
         {
-            return new Vector4(vector.X / vector.W, vector.Y / vector.W, vector.Z / vector.W, 1.0f);
+            return new Vector4(vector.X / vector.W, vector.Y / vector.W, vector.Z / vector.W, vector.W);
         }
     }
 }
