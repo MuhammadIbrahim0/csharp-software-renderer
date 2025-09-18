@@ -2,6 +2,7 @@ using SoftwareRendering.Scan_Line_Rasterizer;
 using SoftwareRendering.SharedData;
 using SoftwareRendering.Starfield;
 using System.Drawing.Imaging;
+using System.Numerics;
 
 namespace SoftwareRendering
 {
@@ -25,11 +26,16 @@ namespace SoftwareRendering
             //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
             //_secondsCounter = 0;
 
+            Bitmap _texture = GetTexture();
             ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
-            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-1, -1, 0), 
-                                                           new Vertex(0, 1, 0), 
-                                                           new Vertex(1, 0, 0) 
-            }, _imgBitmap);
+            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
+                                                           new Vertex(-1,            -1,      0, new Vector2(0,   0)),
+                                                           new Vertex(1,            -1,     0, new Vector2(1,   0))
+            }, _texture, _imgBitmap);
+            //scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-0.3f,        1,      0, new Vector2(0,   1)),
+            //                                               new Vertex(1,            1,      0, new Vector2(1,   1)),
+            //                                               new Vertex(1,            -1,     0, new Vector2(1,   0))
+            //}, _texture, _imgBitmap);
             pictureBox1.Image = (Image)_imgBitmap;
 
             //Application.Idle += HandleApplicationIdle;
@@ -121,8 +127,30 @@ namespace SoftwareRendering
 
         private Bitmap GetBitmap() 
         {
-            return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppRgb);
+            return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
             //new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
+        }
+
+        private Bitmap GetTexture()
+        {
+            int height = 10;
+            int width = 10;
+            Bitmap texture = new Bitmap(width, height, format: PixelFormat.Format32bppArgb);
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    if ((x % 2 == 0 && y % 2 != 0) || (x % 2 != 0 && y % 2 == 0))
+                    {
+                        texture.SetPixel(x, y, Color.Black);
+                    }
+                    else 
+                    {
+                        texture.SetPixel(x, y, Color.White);
+                    }
+                }
+            }
+            return texture;
         }
     }
 }
