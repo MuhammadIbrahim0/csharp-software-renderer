@@ -1,4 +1,5 @@
 ﻿using SoftwareRendering.Scan_Line_Rasterizer;
+using System.Numerics;
 
 namespace SoftwareRendering.Meshes
 {
@@ -14,13 +15,17 @@ namespace SoftwareRendering.Meshes
         public Mesh(string fileName) 
         {
             Model model = new Model(fileName);
-
-            for (int i = 0; i < model.Vertices.Count; i++) 
+            for (int fi = 0; fi < model.Faces.Count; fi++)
             {
-                _vertices.Add(new Vertex(model.Vertices[i], model.TextCoords[i]));
+                int[] faceIndices = new int[3];
+                for (int v = 0; v < 3; v++)
+                {
+                    Vector2 textureCoords = model.TextCoords[model.FaceTextIndex[fi][v]];
+                    _vertices.Add(new Vertex(model.Vertices[model.Faces[fi][v]], textureCoords));
+                    faceIndices[v] = fi * 3 + v;
+                }
+                _faces.Add(faceIndices);
             }
-
-            _faces = model.Faces;
         }
     }
 }
