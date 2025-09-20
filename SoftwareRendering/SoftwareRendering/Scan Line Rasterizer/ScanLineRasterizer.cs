@@ -1,6 +1,6 @@
 ﻿using SoftwareRendering.SharedData;
 using SoftwareRendering.Transform;
-using System.Drawing;
+using SoftwareRendering.Meshes;
 using System.Numerics;
 
 namespace SoftwareRendering.Scan_Line_Rasterizer
@@ -8,9 +8,33 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
     public class ScanLineRasterizer
     {
         private int[] _scanBuffer;
-        public ScanLineRasterizer(int height)
+        private float[] _zBuffer;
+
+        public ScanLineRasterizer(int width, int height)
         {
             _scanBuffer = new int[height * 2];
+            _zBuffer = new float[height * width];
+            ClearZBuffer();
+        }
+
+        public void ClearZBuffer() 
+        {
+            for (int i = 0; i < _zBuffer.Length; i++)
+            {
+                _zBuffer[i] = float.MaxValue;
+            }
+        }
+
+        public void DrawMesh(Mesh mesh, Matrix4x4 transform, Bitmap textuure, Bitmap imgBitmap) 
+        {
+            for (int i = 0; i < mesh.NumberOfFaces; i++)
+            {
+                int[] face = mesh.Face(i);
+                Vertex v1 = mesh.Vertex(face[0]).Transform(transform);
+                Vertex v2 = mesh.Vertex(face[1]).Transform(transform);
+                Vertex v3 = mesh.Vertex(face[2]).Transform(transform);
+                ScanTriangle(new Vertex[] { v1, v2, v3 }, textuure, imgBitmap);
+            }
         }
 
         public void DrawScanBuffer(int coordY, int minX, int maxX)
@@ -35,6 +59,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public void ScanTriangle(Vertex[] triangle, Bitmap texture, Bitmap imgBitmap)
         {
+            //Checking if triangles are not facing the camera
+            if (IsOnLeft(triangle[0], triangle[1], triangle[2]))
+            {
+                return;
+            }
+
             Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransfrom(
                 halfWidth: ((float)SharedConstants.PictureSizeX - 1.0f) / 2.0f,
                 halfHight: ((float)SharedConstants.PictureSizeY - 1.0f) / 2.0f);
@@ -95,19 +125,29 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             float xDist = right.X - left.X;
             Vector2 textCoordStep = (right.TextCoord - left.TextCoord) / xDist;
             float oneOverZStep = (right.OneOverZ - left.OneOverZ) / xDist;
+            float depthStep = (right.Depth - left.Depth) / xDist;
 
             Vector2 textCoord = left.TextCoord + (textCoordStep * xPrestep);
             float oneOverZ = left.OneOverZ + (oneOverZStep * xPrestep);
+            float depth = left.Depth + (depthStep * xPrestep);
 
-            for (int i = min; i < max; i++) 
+            for (int x = min; x < max; x++) 
             {
-                float z = 1.0f / oneOverZ;
-                int srcCoordX = (int)((texture.Width    - 1) * (textCoord.X * z));
-                int srcCoordY = (int)((texture.Height   - 1) * (textCoord.Y * z));
-                Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
-                bitmap.SetPixel(i, y, pixelColor);
+                int zBufferindex = x + y * bitmap.Width;
+                
+                if (depth < _zBuffer[zBufferindex])
+                {
+                    float z = 1.0f / oneOverZ;
+                    int srcCoordX = (int)((texture.Width - 1) * (textCoord.X * z)) % texture.Width; //Chepi
+                    int srcCoordY = (int)((texture.Height - 1) * (textCoord.Y * z)) % texture.Height; //Chepi
+                    Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
+                    bitmap.SetPixel(x, y, pixelColor);
+                    _zBuffer[zBufferindex] = depth;
+                }
+
                 textCoord += textCoordStep;
                 oneOverZ += oneOverZStep;
+                depth += depthStep;
             }
         }
 

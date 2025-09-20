@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Security.Cryptography;
 
 namespace SoftwareRendering.Scan_Line_Rasterizer
 {
@@ -6,11 +7,14 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
     {
         Vector2[] _textCoord;
         float[] _oneOverZ;
+        float[] _depth;
 
         Vector2 _textCoordXStep;
         Vector2 _textCoordYStep;
         float _oneOverZXStep;
         float _oneOverZYStep;
+        float _depthXStep;
+        float _depthYStep;
 
         public Vector2 TextCoord(int index) => _textCoord[index];
         public Vector2 TextCoordXStep => _textCoordXStep;
@@ -18,6 +22,29 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         public float OneOverZ(int index) => _oneOverZ[index];
         public float OneOverZXStep => _oneOverZXStep;
         public float OneOverZYStep => _oneOverZYStep;
+        public float Depth(int index) => _depth[index];
+        public float DepthXStep => _depthXStep;
+        public float DepthYStep => _depthYStep;
+
+        public Vector2 CalculateXStep(Vector2[] interpolent, Vertex min, Vertex mid, Vertex max, float oneOverDx) 
+        {
+            return ((interpolent[1] - interpolent[2]) * (min.Y - max.Y) - (interpolent[0] - interpolent[2]) * (mid.Y - max.Y)) * oneOverDx;
+        }
+
+        public Vector2 CalculateYStep(Vector2[] interpolent, Vertex min, Vertex mid, Vertex max, float oneOverDy)
+        {
+            return ((interpolent[1] - interpolent[2]) * (min.X - max.X) - (interpolent[0] - interpolent[2]) * (mid.X - max.X)) * oneOverDy;
+        }
+
+        public float CalculateXStep(float[] interpolent, Vertex min, Vertex mid, Vertex max, float oneOverDx)
+        {
+            return ((interpolent[1] - interpolent[2]) * (min.Y - max.Y) - (interpolent[0] - interpolent[2]) * (mid.Y - max.Y)) * oneOverDx;
+        }
+
+        public float CalculateYStep(float[] interpolent, Vertex min, Vertex mid, Vertex max, float oneOverDy)
+        {
+            return ((interpolent[1] - interpolent[2]) * (min.X - max.X) - (interpolent[0] - interpolent[2]) * (mid.X - max.X)) * oneOverDy;
+        }
 
         public Gradient(Vertex min, Vertex mid, Vertex max) 
         {
@@ -30,16 +57,24 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _oneOverZ[1] = 1.0f / mid.W;
             _oneOverZ[2] = 1.0f / max.W;
 
+            _depth = new float[3];
+            _depth[0] = min.Z;
+            _depth[1] = mid.Z;
+            _depth[2] = max.Z;
+
             _textCoord = new Vector2[3];
             _textCoord[0] = min.TextCoord * _oneOverZ[0];
             _textCoord[1] = mid.TextCoord * _oneOverZ[1];
             _textCoord[2] = max.TextCoord * _oneOverZ[2];
 
-            _textCoordXStep = ((_textCoord[1] - _textCoord[2]) * (min.Y - max.Y) - (_textCoord[0] - _textCoord[2]) * (mid.Y - max.Y)) * oneOverDx;
-            _textCoordYStep = ((_textCoord[1] - _textCoord[2]) * (min.X - max.X) - (_textCoord[0] - _textCoord[2]) * (mid.X - max.X)) * oneOverDy;
+            _textCoordXStep = CalculateXStep(_textCoord, min, mid, max, oneOverDx);
+            _textCoordYStep = CalculateYStep(_textCoord, min, mid, max, oneOverDy); 
 
-            _oneOverZXStep = ((_oneOverZ[1] - _oneOverZ[2]) * (min.Y - max.Y) - (_oneOverZ[0] - _oneOverZ[2]) * (mid.Y - max.Y)) * oneOverDx;
-            _oneOverZYStep = ((_oneOverZ[1] - _oneOverZ[2]) * (min.X - max.X) - (_oneOverZ[0] - _oneOverZ[2]) * (mid.X - max.X)) * oneOverDy;
+            _oneOverZXStep = CalculateXStep(_oneOverZ, min, mid, max, oneOverDx);
+            _oneOverZYStep = CalculateYStep(_oneOverZ, min, mid, max, oneOverDy);
+
+            _depthXStep = CalculateXStep(_depth, min, mid, max, oneOverDx);
+            _depthYStep = CalculateYStep(_depth, min, mid, max, oneOverDy);
         }
     }
 }

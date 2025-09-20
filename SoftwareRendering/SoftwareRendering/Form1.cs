@@ -1,8 +1,11 @@
+using SoftwareRendering.Meshes;
 using SoftwareRendering.Scan_Line_Rasterizer;
 using SoftwareRendering.SharedData;
 using SoftwareRendering.Starfield;
 using System.Drawing.Imaging;
 using System.Numerics;
+using System.Resources;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar;
 
 namespace SoftwareRendering
 {
@@ -21,13 +24,18 @@ namespace SoftwareRendering
         public Form1()
         {
             InitializeComponent();
-            Bitmap _imgBitmap = GetBitmap(); 
+            Bitmap _imgBitmap = GetBitmap();
             pictureBox1.ClientSize = new Size(width: _pictureSizeX, height: _pictureSizeY);
             //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
             //_secondsCounter = 0;
-
-            Bitmap _texture = GetTexture();
-            ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
+            Bitmap _texture = new Bitmap("Resources\\bricks.jpg");
+            Mesh _mesh = new Mesh("Resources\\icosphere.obj");
+            ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeX, _pictureSizeY);
+            Vector3 scale = new Vector3(1, 1, 1) * 0.5f;
+            Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(1f);
+            scanLineRasterizer.DrawMesh(_mesh, transform, _texture, _imgBitmap);
+            pictureBox1.Image = (Image)_imgBitmap;
+            return;
             scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
                                                            new Vertex(-1,            -1,      0, new Vector2(0,   0)),
                                                            new Vertex(1,            -1,     0, new Vector2(1,   0))
