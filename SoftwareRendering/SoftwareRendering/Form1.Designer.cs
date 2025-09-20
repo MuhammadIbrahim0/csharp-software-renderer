@@ -54,9 +54,9 @@
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.None;
-            pictureBox1.Location = new Point(309, 49);
+            pictureBox1.Location = new Point(589, 49);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(1280, 720);
+            pictureBox1.Size = new Size(720, 720);
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
             pictureBox1.Click += pictureBox1_Click;

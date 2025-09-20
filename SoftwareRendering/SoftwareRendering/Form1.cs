@@ -24,15 +24,15 @@ namespace SoftwareRendering
         public Form1()
         {
             InitializeComponent();
-            Bitmap _imgBitmap = GetBitmap(); 
+            Bitmap _imgBitmap = GetBitmap();
             pictureBox1.ClientSize = new Size(width: _pictureSizeX, height: _pictureSizeY);
             //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
             //_secondsCounter = 0;
             Bitmap _texture = new Bitmap("Resources\\bricks.jpg");
             Mesh _mesh = new Mesh("Resources\\icosphere.obj");
-            ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
-            Matrix4x4 transform = Matrix4x4.Identity * 0.5f;
-            transform.M44 = 1;
+            ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeX, _pictureSizeY);
+            Vector3 scale = new Vector3(1, 1, 1) * 0.5f;
+            Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(1f);
             scanLineRasterizer.DrawMesh(_mesh, transform, _texture, _imgBitmap);
             pictureBox1.Image = (Image)_imgBitmap;
             return;

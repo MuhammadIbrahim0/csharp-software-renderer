@@ -8,9 +8,21 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
     public class ScanLineRasterizer
     {
         private int[] _scanBuffer;
-        public ScanLineRasterizer(int height)
+        private float[] _zBuffer;
+
+        public ScanLineRasterizer(int width, int height)
         {
             _scanBuffer = new int[height * 2];
+            _zBuffer = new float[height * width];
+            ClearZBuffer();
+        }
+
+        public void ClearZBuffer() 
+        {
+            for (int i = 0; i < _zBuffer.Length; i++)
+            {
+                _zBuffer[i] = float.MaxValue;
+            }
         }
 
         public void DrawMesh(Mesh mesh, Matrix4x4 transform, Bitmap textuure, Bitmap imgBitmap) 
@@ -113,19 +125,29 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             float xDist = right.X - left.X;
             Vector2 textCoordStep = (right.TextCoord - left.TextCoord) / xDist;
             float oneOverZStep = (right.OneOverZ - left.OneOverZ) / xDist;
+            float depthStep = (right.Depth - left.Depth) / xDist;
 
             Vector2 textCoord = left.TextCoord + (textCoordStep * xPrestep);
             float oneOverZ = left.OneOverZ + (oneOverZStep * xPrestep);
+            float depth = left.Depth + (depthStep * xPrestep);
 
-            for (int i = min; i < max; i++) 
+            for (int x = min; x < max; x++) 
             {
-                float z = 1.0f / oneOverZ;
-                int srcCoordX = (int)((texture.Width    - 1) * (textCoord.X * z));
-                int srcCoordY = (int)((texture.Height   - 1) * (textCoord.Y * z));
-                Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
-                bitmap.SetPixel(i, y, pixelColor);
+                int zBufferindex = x + y * bitmap.Width;
+                
+                if (depth < _zBuffer[zBufferindex])
+                {
+                    float z = 1.0f / oneOverZ;
+                    int srcCoordX = (int)((texture.Width - 1) * (textCoord.X * z)) % texture.Width; //Chepi
+                    int srcCoordY = (int)((texture.Height - 1) * (textCoord.Y * z)) % texture.Height; //Chepi
+                    Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
+                    bitmap.SetPixel(x, y, pixelColor);
+                    _zBuffer[zBufferindex] = depth;
+                }
+
                 textCoord += textCoordStep;
                 oneOverZ += oneOverZStep;
+                depth += depthStep;
             }
         }
 
