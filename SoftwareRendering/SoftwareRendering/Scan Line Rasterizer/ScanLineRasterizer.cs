@@ -1,6 +1,6 @@
 ﻿using SoftwareRendering.SharedData;
 using SoftwareRendering.Transform;
-using System.Drawing;
+using SoftwareRendering.Meshes;
 using System.Numerics;
 
 namespace SoftwareRendering.Scan_Line_Rasterizer
@@ -11,6 +11,18 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         public ScanLineRasterizer(int height)
         {
             _scanBuffer = new int[height * 2];
+        }
+
+        public void DrawMesh(Mesh mesh, Matrix4x4 transform, Bitmap textuure, Bitmap imgBitmap) 
+        {
+            for (int i = 0; i < mesh.NumberOfFaces; i++)
+            {
+                int[] face = mesh.Face(i);
+                Vertex v1 = mesh.Vertex(face[0]).Transform(transform);
+                Vertex v2 = mesh.Vertex(face[1]).Transform(transform);
+                Vertex v3 = mesh.Vertex(face[2]).Transform(transform);
+                ScanTriangle(new Vertex[] { v1, v2, v3 }, textuure, imgBitmap);
+            }
         }
 
         public void DrawScanBuffer(int coordY, int minX, int maxX)

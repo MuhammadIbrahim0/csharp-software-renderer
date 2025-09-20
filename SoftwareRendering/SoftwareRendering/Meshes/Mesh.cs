@@ -1,6 +1,6 @@
 ﻿using SoftwareRendering.Scan_Line_Rasterizer;
 
-namespace SoftwareRendering.Mesh
+namespace SoftwareRendering.Meshes
 {
     public class Mesh
     {

@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace SoftwareRendering.Mesh
+namespace SoftwareRendering.Meshes
 {
     public class Model
     {
