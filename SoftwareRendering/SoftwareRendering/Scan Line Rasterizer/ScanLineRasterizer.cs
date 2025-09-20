@@ -47,6 +47,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public void ScanTriangle(Vertex[] triangle, Bitmap texture, Bitmap imgBitmap)
         {
+            //Checking if triangles are not facing the camera
+            if (IsOnLeft(triangle[0], triangle[1], triangle[2]))
+            {
+                return;
+            }
+
             Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransfrom(
                 halfWidth: ((float)SharedConstants.PictureSizeX - 1.0f) / 2.0f,
                 halfHight: ((float)SharedConstants.PictureSizeY - 1.0f) / 2.0f);

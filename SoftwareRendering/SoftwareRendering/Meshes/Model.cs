@@ -39,7 +39,7 @@ namespace SoftwareRendering.Meshes
                         float v = float.Parse(parts[2]);
                         _textCoords.Add(new Vector2(
                             u > 1.0f ? 1: u,
-                            v > 1.0f ? 1: v
+                            1 - (v > 1.0f ? 1: v)
                         ));
                         break;
                     case "vn": // Normal
