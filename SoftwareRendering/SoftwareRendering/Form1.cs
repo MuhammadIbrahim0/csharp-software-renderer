@@ -31,7 +31,9 @@ namespace SoftwareRendering
             Bitmap _texture = new Bitmap("Resources\\bricks.jpg");
             Mesh _mesh = new Mesh("Resources\\icosphere.obj");
             ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeY);
-            scanLineRasterizer.DrawMesh(_mesh, Matrix4x4.Identity, _texture, _imgBitmap);
+            Matrix4x4 transform = Matrix4x4.Identity * 0.5f;
+            transform.M44 = 1;
+            scanLineRasterizer.DrawMesh(_mesh, transform, _texture, _imgBitmap);
             pictureBox1.Image = (Image)_imgBitmap;
             return;
             scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
