@@ -32,7 +32,7 @@ namespace SoftwareRendering
             Bitmap _texture = new Bitmap("Resources\\bricks.jpg");
             Mesh _mesh = new Mesh("Resources\\icosphere.obj");
             ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeX, _pictureSizeY);
-            Vector3 scale = new Vector3(4.4f, 1, 1) * 0.5f;
+            Vector3 scale = new Vector3(1, 1, 1) * 0.5f;
             Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(2f);
             scanLineRasterizer.DrawMesh(_mesh, transform, _texture, _imgBitmap);
             pictureBox1.Image = (Image)_imgBitmap;
@@ -139,7 +139,7 @@ namespace SoftwareRendering
 
         private Bitmap GetBitmap() 
         {
-            return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
+            return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppRgb);
             //new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
         }
 
