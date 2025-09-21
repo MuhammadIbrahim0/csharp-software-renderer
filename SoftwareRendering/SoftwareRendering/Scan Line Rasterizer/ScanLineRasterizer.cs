@@ -25,6 +25,42 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             }
         }
 
+
+        public List<Vertex> ClipPolygonComponent(List<Vertex> polygon, int componentIndex, float componentFactor)
+        {
+            List<Vertex> result = new List<Vertex>();
+            Vertex previousVertex = polygon[polygon.Count - 1];
+            float previousComponenet = previousVertex.GetPosition(componentIndex) * componentFactor;
+            bool previousInside = previousComponenet <= previousVertex.W;
+
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                Vertex currenrtVertex = polygon[i];
+                float currenrtComponenet = currenrtVertex.GetPosition(componentIndex) * componentFactor;
+                bool currenrtInside = currenrtComponenet <= currenrtVertex.W;
+
+
+                if (currenrtInside ^ previousInside) // ^ is XOR
+                {
+                    float lerpAmount = (previousVertex.W - previousComponenet) / 
+                        ((previousVertex.W - previousComponenet) - (currenrtVertex.W - currenrtComponenet));
+
+                    result.Add(previousVertex.Lerp(currenrtVertex, lerpAmount));
+                }
+
+                if (currenrtInside)
+                {
+                    result.Add(currenrtVertex);
+                }
+
+                previousVertex = currenrtVertex;
+                previousComponenet *= componentFactor;
+                previousInside = currenrtInside;
+            }
+
+            return result; 
+        }
+
         public void DrawMesh(Mesh mesh, Matrix4x4 transform, Bitmap textuure, Bitmap imgBitmap) 
         {
             for (int i = 0; i < mesh.NumberOfFaces; i++)
