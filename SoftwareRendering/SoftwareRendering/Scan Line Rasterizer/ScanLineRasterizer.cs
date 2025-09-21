@@ -1,6 +1,6 @@
-﻿using SoftwareRendering.SharedData;
+﻿using SoftwareRendering.Meshes;
+using SoftwareRendering.SharedData;
 using SoftwareRendering.Transform;
-using SoftwareRendering.Meshes;
 using System.Numerics;
 
 namespace SoftwareRendering.Scan_Line_Rasterizer
@@ -25,6 +25,19 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             }
         }
 
+        public bool ClipPolygonAxis(ref List<Vertex> polygon, int componentIndex)
+        {
+            List<Vertex> auxilaryList = ClipPolygonComponent(polygon, componentIndex, 1.0f);
+
+            if (auxilaryList.Count == 0)
+            {
+                return false;
+            }
+
+            polygon = ClipPolygonComponent(auxilaryList, componentIndex, -1.0f);
+
+            return polygon.Count != 0;
+        }
 
         public List<Vertex> ClipPolygonComponent(List<Vertex> polygon, int componentIndex, float componentFactor)
         {
@@ -42,10 +55,10 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
                 if (currenrtInside ^ previousInside) // ^ is XOR
                 {
-                    float lerpAmount = (previousVertex.W - previousComponenet) / 
-                        ((previousVertex.W - previousComponenet) - (currenrtVertex.W - currenrtComponenet));
-
-                    result.Add(previousVertex.Lerp(currenrtVertex, lerpAmount));
+                    float resi = (previousVertex.W - previousComponenet) - (currenrtVertex.W - currenrtComponenet);
+                    float lerpAmount = (previousVertex.W - previousComponenet) / resi;
+                    Vertex newVertex = previousVertex.Lerp(currenrtVertex, lerpAmount);
+                    result.Add(newVertex);
                 }
 
                 if (currenrtInside)
@@ -54,7 +67,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 }
 
                 previousVertex = currenrtVertex;
-                previousComponenet *= componentFactor;
+                previousComponenet = currenrtComponenet;
                 previousInside = currenrtInside;
             }
 
@@ -69,7 +82,20 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 Vertex v1 = mesh.Vertex(face[0]).Transform(transform);
                 Vertex v2 = mesh.Vertex(face[1]).Transform(transform);
                 Vertex v3 = mesh.Vertex(face[2]).Transform(transform);
-                ScanTriangle(new Vertex[] { v1, v2, v3 }, textuure, imgBitmap);
+                DrawTriangle(new Vertex[] { v1, v2, v3 }, textuure, imgBitmap);
+            }
+        }
+
+        public void DrawTriangle(Vertex[] triangle, Bitmap texture, Bitmap imgBitmap) 
+        {
+            List<Vertex> vertices = triangle.ToList<Vertex>();
+
+            if (ClipPolygonAxis(ref vertices, 0) && ClipPolygonAxis(ref vertices, 1) && ClipPolygonAxis(ref vertices, 2)) 
+            {
+                for (int i = 1; i < vertices.Count - 1; i++)
+                {
+                    ScanTriangle(new Vertex[] { vertices[0], vertices[i], vertices[i + 1] }, texture, imgBitmap);
+                }
             }
         }
 
@@ -175,8 +201,8 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 {
                     float z = 1.0f / oneOverZ;
                     Vector2 textWrapped = new Vector2(textCoord.X % 1, textCoord.Y % 1);
-                    int srcCoordX = (int)((float)(texture.Width - 1) * (textWrapped.X * z));
-                    int srcCoordY = (int)((float)(texture.Height - 1) * (textWrapped.Y * z));
+                    int srcCoordX = (int)((float)(texture.Width - 1) * (textWrapped.X * z) + 0.5f);
+                    int srcCoordY = (int)((float)(texture.Height - 1) * (textWrapped.Y * z) + 0.5f);
                     Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
                     bitmap.SetPixel(x, y, pixelColor);
                     _zBuffer[zBufferindex] = depth;

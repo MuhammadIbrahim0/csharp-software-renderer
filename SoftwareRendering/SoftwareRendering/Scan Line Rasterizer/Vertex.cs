@@ -89,7 +89,6 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 case 3:
                     return _pos.W;
             }
-
             return float.MaxValue;
         }
     }
