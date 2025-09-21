@@ -70,9 +70,10 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             Vector4 lightDir = Vector4.Normalize(new Vector4(2, 2, -1, 0)); // Hard Coded For Now, Change Later
             _lightAmt = new float[3];
-            _lightAmt[0] = Math.Clamp(Vector4.Dot(min.Normal, lightDir), 0, 1);
-            _lightAmt[1] = Math.Clamp(Vector4.Dot(mid.Normal, lightDir), 0, 1);
-            _lightAmt[2] = Math.Clamp(Vector4.Dot(max.Normal, lightDir), 0, 1);
+            // * 0.9f + 0.1f; so that every vertex has atleast some lighting, a naive way of doing ambientg lightining
+            _lightAmt[0] = Math.Clamp(Vector4.Dot(min.Normal, lightDir), 0, 1) * 0.95f + 0.05f;
+            _lightAmt[1] = Math.Clamp(Vector4.Dot(mid.Normal, lightDir), 0, 1) * 0.95f + 0.05f;
+            _lightAmt[2] = Math.Clamp(Vector4.Dot(max.Normal, lightDir), 0, 1) * 0.95f + 0.05f;
 
             _textCoord = new Vector2[3];
             _textCoord[0] = min.TextCoord * _oneOverZ[0];
