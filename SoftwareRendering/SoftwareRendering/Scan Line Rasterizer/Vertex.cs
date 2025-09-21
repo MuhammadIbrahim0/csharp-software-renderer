@@ -7,8 +7,8 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 {
     public class Vertex
     {
-        Vector4 _pos;
-        Vector2 _textCoord;
+        private Vector4 _pos;
+        private Vector2 _textCoord;
 
         public float X   
         {
@@ -40,6 +40,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             set { _textCoord = value; }
         }
 
+        public Vector4 Pos
+        {
+            get { return _pos; }
+            set { _pos = value; }
+        }
+
         public Vertex(float x, float y, float z, Vector2 textCoord)
         {
             _pos = new Vector4(x, y, z, 1.0f);
@@ -60,6 +66,30 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         public Vertex PrespectiveDivide()
         {
             return new Vertex(TransformHelper.PrespectiveDivide(_pos), _textCoord);
+        }
+
+
+        public Vertex Lerp(Vertex other, float lerpAmount)
+        {
+            Vector4 lerpedPosition = Vector4.Lerp(_pos, other.Pos, lerpAmount);
+            Vector2 lerpedTextCoord = Vector2.Lerp(_textCoord, other.TextCoord, lerpAmount);
+            return new Vertex(lerpedPosition, lerpedTextCoord);
+        }
+
+        public float GetPosition(int index)
+        {
+            switch (index) 
+            {
+                case 0:
+                    return _pos.X;
+                case 1:
+                    return _pos.Y;
+                case 2:
+                    return _pos.Z;
+                case 3:
+                    return _pos.W;
+            }
+            return float.MaxValue;
         }
     }
 }

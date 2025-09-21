@@ -31,11 +31,11 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _yStart = (int)MathF.Ceiling(min.Y);
             _yEnd = (int)MathF.Ceiling(max.Y);
 
-            int distY = (int)(max.Y - min.Y);
-            int distX = (int)(max.X - min.X);
+            float distY = max.Y - min.Y;
+            float distX = max.X - min.X;
 
             float yPrestep = (float)_yStart - min.Y;
-            _slope = (float)distX / distY;            
+            _slope = distY == 0 ? 0 : (float)distX / distY;
             _x = min.X + yPrestep * _slope;
 
             float xPrestep = _x - min.X;

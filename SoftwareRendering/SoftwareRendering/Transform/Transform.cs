@@ -7,8 +7,8 @@ namespace SoftwareRendering.Transform
     {
         public static Matrix4x4 InitScreenSpaceTransfrom(float halfWidth, float halfHight) 
         {
-            return new Matrix4x4(m11: halfWidth, m12: 0,           m13: 0,     m14: halfWidth,
-                                 m21: 0,         m22: -halfHight,   m23: 0,     m24: halfHight,
+            return new Matrix4x4(m11: halfWidth, m12: 0,           m13: 0,     m14: halfWidth - 0.5f,
+                                 m21: 0,         m22: -halfHight,   m23: 0,     m24: halfHight - 0.5f,
                                  m31: 0,         m32: 0,           m33: 1,     m34: 0,
                                  m41: 0,         m42: 0,           m43: 0,     m44: 1);
         }

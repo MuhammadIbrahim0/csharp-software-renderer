@@ -41,10 +41,9 @@ namespace SoftwareRendering.Meshes
                     case "vt": // Texture coord
                         float u = float.Parse(parts[1]);
                         float v = float.Parse(parts[2]);
-                        _textCoords.Add(new Vector2(
-                            u > 1.0f ? 1: u,
-                            1 - (v > 1.0f ? 1: v)
-                        ));
+                        //u = u > 1.0f ? 1 : u;
+                        //v = 1.0f - (v > 1.0f ? 1.0f : v);
+                        _textCoords.Add(new Vector2(u,v));
                         break;
                     case "vn": // Normal
                         _normals.Add(new Vector4(
