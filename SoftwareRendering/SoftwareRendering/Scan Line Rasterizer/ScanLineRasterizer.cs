@@ -138,8 +138,9 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 if (depth < _zBuffer[zBufferindex])
                 {
                     float z = 1.0f / oneOverZ;
-                    int srcCoordX = (int)((texture.Width - 1) * (textCoord.X * z)) % texture.Width; //Chepi
-                    int srcCoordY = (int)((texture.Height - 1) * (textCoord.Y * z)) % texture.Height; //Chepi
+                    Vector2 textWrapped = new Vector2(textCoord.X % 1, textCoord.Y % 1);
+                    int srcCoordX = (int)((float)(texture.Width - 1) * (textWrapped.X * z));
+                    int srcCoordY = (int)((float)(texture.Height - 1) * (textWrapped.Y * z));
                     Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
                     bitmap.SetPixel(x, y, pixelColor);
                     _zBuffer[zBufferindex] = depth;
