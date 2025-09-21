@@ -68,7 +68,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _depth[1] = mid.Z;
             _depth[2] = max.Z;
 
-            Vector4 lightDir = new Vector4(0, 0, 1, 0); // Hard Coded For Now, Change Later
+            Vector4 lightDir = Vector4.Normalize(new Vector4(2, 2, -1, 0)); // Hard Coded For Now, Change Later
             _lightAmt = new float[3];
             _lightAmt[0] = Math.Clamp(Vector4.Dot(min.Normal, lightDir), 0, 1);
             _lightAmt[1] = Math.Clamp(Vector4.Dot(mid.Normal, lightDir), 0, 1);

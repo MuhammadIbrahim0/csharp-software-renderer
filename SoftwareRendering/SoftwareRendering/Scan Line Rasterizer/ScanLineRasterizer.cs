@@ -79,9 +79,10 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             for (int i = 0; i < mesh.NumberOfFaces; i++)
             {
                 int[] face = mesh.Face(i);
-                Vertex v1 = mesh.Vertex(face[0]).Transform(transform);
-                Vertex v2 = mesh.Vertex(face[1]).Transform(transform);
-                Vertex v3 = mesh.Vertex(face[2]).Transform(transform);
+                // For now both transforms are same since we are not doing any translation or non-uniform scaling
+                Vertex v1 = mesh.Vertex(face[0]).Transform(transform, transform);
+                Vertex v2 = mesh.Vertex(face[1]).Transform(transform, transform);
+                Vertex v3 = mesh.Vertex(face[2]).Transform(transform, transform);
                 DrawTriangle(new Vertex[] { v1, v2, v3 }, textuure, imgBitmap);
             }
         }
