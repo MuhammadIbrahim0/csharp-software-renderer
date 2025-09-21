@@ -21,7 +21,8 @@ namespace SoftwareRendering.Meshes
                 for (int v = 0; v < 3; v++)
                 {
                     Vector2 textureCoords = model.TextCoords[model.FaceTextIndex[fi][v]];
-                    _vertices.Add(new Vertex(model.Vertices[model.Faces[fi][v]], textureCoords));
+                    Vector4 normal = model.Normals[model.FaceNormalIndex[fi][v]];
+                    _vertices.Add(new Vertex(model.Vertices[model.Faces[fi][v]], textureCoords, normal));
                     faceIndices[v] = fi * 3 + v;
                 }
                 _faces.Add(faceIndices);

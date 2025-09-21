@@ -40,10 +40,10 @@ namespace SoftwareRendering
             _delta = (float)((endTime - startTime) / 10000000.0);
             textBox1.Text = "FPS: " + (1 / (_delta)).ToString();
             return;
-            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
-                                                           new Vertex(-1,            -1,      0, new Vector2(0,   0)),
-                                                           new Vertex(1,            -1,     0, new Vector2(1,   0))
-            }, _texture, _imgBitmap);
+            //scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
+            //                                               new Vertex(-1,            -1,      0, new Vector2(0,   0)),
+            //                                               new Vertex(1,            -1,     0, new Vector2(1,   0))
+            //}, _texture, _imgBitmap);
             //scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-0.3f,        1,      0, new Vector2(0,   1)),
             //                                               new Vertex(1,            1,      0, new Vector2(1,   1)),
             //                                               new Vertex(1,            -1,     0, new Vector2(1,   0))
@@ -139,7 +139,7 @@ namespace SoftwareRendering
 
         private Bitmap GetBitmap() 
         {
-            return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppRgb);
+            return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
             //new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
         }
 

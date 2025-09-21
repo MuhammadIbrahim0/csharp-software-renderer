@@ -8,6 +8,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         Vector2[] _textCoord;
         float[] _oneOverZ;
         float[] _depth;
+        float[] _lightAmt;
 
         Vector2 _textCoordXStep;
         Vector2 _textCoordYStep;
@@ -15,6 +16,8 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         float _oneOverZYStep;
         float _depthXStep;
         float _depthYStep;
+        float _lightAmtXStep;
+        float _lightAmtYStep;
 
         public Vector2 TextCoord(int index) => _textCoord[index];
         public Vector2 TextCoordXStep => _textCoordXStep;
@@ -25,6 +28,9 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         public float Depth(int index) => _depth[index];
         public float DepthXStep => _depthXStep;
         public float DepthYStep => _depthYStep;
+        public float LightAmt(int index) => _lightAmt[index];
+        public float LightAmtXStep => _lightAmtXStep;
+        public float LightAmtYStep => _lightAmtYStep;
 
         public Vector2 CalculateXStep(Vector2[] interpolent, Vertex min, Vertex mid, Vertex max, float oneOverDx) 
         {
@@ -62,6 +68,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _depth[1] = mid.Z;
             _depth[2] = max.Z;
 
+            Vector4 lightDir = new Vector4(0, 0, 1, 0); // Hard Coded For Now, Change Later
+            _lightAmt = new float[3];
+            _lightAmt[0] = Math.Clamp(Vector4.Dot(min.Normal, lightDir), 0, 1);
+            _lightAmt[1] = Math.Clamp(Vector4.Dot(mid.Normal, lightDir), 0, 1);
+            _lightAmt[2] = Math.Clamp(Vector4.Dot(max.Normal, lightDir), 0, 1);
+
             _textCoord = new Vector2[3];
             _textCoord[0] = min.TextCoord * _oneOverZ[0];
             _textCoord[1] = mid.TextCoord * _oneOverZ[1];
@@ -75,6 +87,9 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             _depthXStep = CalculateXStep(_depth, min, mid, max, oneOverDx);
             _depthYStep = CalculateYStep(_depth, min, mid, max, oneOverDy);
+
+            _lightAmtXStep = CalculateXStep(_lightAmt, min, mid, max, oneOverDx);
+            _lightAmtYStep = CalculateYStep(_lightAmt, min, mid, max, oneOverDy);
         }
     }
 }

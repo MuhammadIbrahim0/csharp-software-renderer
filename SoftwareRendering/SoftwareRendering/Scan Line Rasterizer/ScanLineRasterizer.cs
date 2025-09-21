@@ -188,10 +188,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             Vector2 textCoordStep = (right.TextCoord - left.TextCoord) / xDist;
             float oneOverZStep = (right.OneOverZ - left.OneOverZ) / xDist;
             float depthStep = (right.Depth - left.Depth) / xDist;
+            float lightAmtStep = (right.LightAmt - left.LightAmt) / xDist;
 
             Vector2 textCoord = left.TextCoord + (textCoordStep * xPrestep);
             float oneOverZ = left.OneOverZ + (oneOverZStep * xPrestep);
             float depth = left.Depth + (depthStep * xPrestep);
+            float lightAmt = left.LightAmt + (lightAmtStep * xPrestep);
 
             for (int x = min; x < max; x++) 
             {
@@ -203,7 +205,9 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                     Vector2 textWrapped = new Vector2(textCoord.X % 1, textCoord.Y % 1);
                     int srcCoordX = (int)((float)(texture.Width - 1) * (textWrapped.X * z) + 0.5f);
                     int srcCoordY = (int)((float)(texture.Height - 1) * (textWrapped.Y * z) + 0.5f);
-                    Color pixelColor = texture.GetPixel(srcCoordX, srcCoordY);
+                    Color surfaceColor = texture.GetPixel(srcCoordX, srcCoordY);
+
+                    Color pixelColor = Color.FromArgb(surfaceColor.A, (int)(surfaceColor.R * lightAmt), (int)(surfaceColor.G * lightAmt), (int)(surfaceColor.B * lightAmt));
                     bitmap.SetPixel(x, y, pixelColor);
                     _zBuffer[zBufferindex] = depth;
                 }
@@ -211,6 +215,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 textCoord += textCoordStep;
                 oneOverZ += oneOverZStep;
                 depth += depthStep;
+                lightAmt += lightAmtStep;
             }
         }
 

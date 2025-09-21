@@ -18,6 +18,9 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         private float _depth;
         private float _depthStep;
 
+        private float _lightAmt;
+        private float _lightAmtStep;
+
 
         public float X => _x;
         public int YStart => _yStart;
@@ -25,6 +28,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         public Vector2 TextCoord => _textCoord;
         public float OneOverZ => _oneOverZ;
         public float Depth => _depth;
+        public float LightAmt => _lightAmt;
 
         public Edge(Gradient gradient, Vertex min, Vertex max, int minIndex)
         {
@@ -48,6 +52,9 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             _depth = (gradient.Depth(minIndex) + (gradient.DepthYStep * yPrestep)) + (gradient.DepthXStep * xPrestep);
             _depthStep = gradient.DepthYStep + gradient.DepthXStep * _slope;
+
+            _lightAmt = (gradient.LightAmt(minIndex) + (gradient.LightAmtYStep * yPrestep)) + (gradient.LightAmtXStep * xPrestep);
+            _lightAmtStep = gradient.LightAmtYStep + gradient.LightAmtXStep * _slope;
         }
 
         public void Step() 
@@ -55,6 +62,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _x += _slope;
             _textCoord += _textCoordStep;
             _depth += _depthStep;
+            _lightAmt += _lightAmtStep;
         }
     }
 }
