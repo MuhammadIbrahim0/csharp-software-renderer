@@ -37,6 +37,7 @@
             // 
             // tableLayoutPanel1
             // 
+            tableLayoutPanel1.BackColor = Color.Black;
             tableLayoutPanel1.ColumnCount = 1;
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tableLayoutPanel1.Controls.Add(pictureBox1, 0, 0);
@@ -64,6 +65,8 @@
             // textBox1
             // 
             textBox1.Anchor = AnchorStyles.None;
+            textBox1.BackColor = Color.Black;
+            textBox1.ForeColor = Color.White;
             textBox1.Location = new Point(314, 906);
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(150, 31);
