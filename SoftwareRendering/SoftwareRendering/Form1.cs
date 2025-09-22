@@ -30,7 +30,7 @@ namespace SoftwareRendering
             //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
             //_secondsCounter = 0;
             Bitmap _texture = new Bitmap("Resources\\bricks2.jpg");
-            Mesh _mesh = new Mesh("Resources\\monkey2.obj");
+            Mesh _mesh = new Mesh("Resources\\monkey0.obj");
             ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeX, _pictureSizeY);
             Vector3 scale = new Vector3(1, 1, 1) * 0.5f;
             Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(0);
