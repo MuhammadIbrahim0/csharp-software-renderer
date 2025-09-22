@@ -47,14 +47,14 @@
             tableLayoutPanel1.RowCount = 2;
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 80F));
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            tableLayoutPanel1.Size = new Size(1898, 1024);
+            tableLayoutPanel1.Size = new Size(778, 1024);
             tableLayoutPanel1.TabIndex = 0;
             tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
             // 
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.None;
-            pictureBox1.Location = new Point(589, 49);
+            pictureBox1.Location = new Point(29, 49);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(720, 720);
             pictureBox1.TabIndex = 0;
@@ -64,7 +64,7 @@
             // textBox1
             // 
             textBox1.Anchor = AnchorStyles.None;
-            textBox1.Location = new Point(874, 906);
+            textBox1.Location = new Point(314, 906);
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(150, 31);
             textBox1.TabIndex = 1;
@@ -74,7 +74,7 @@
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(1898, 1024);
+            ClientSize = new Size(778, 1024);
             Controls.Add(tableLayoutPanel1);
             Name = "Form1";
             Text = "Renderer";
