@@ -74,6 +74,14 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             return result; 
         }
 
+        public bool IsInsideViewFrustum(Vertex v)
+        {
+            return
+                Math.Abs(v.X) <= Math.Abs(v.W) &&
+                Math.Abs(v.Y) <= Math.Abs(v.W) &&
+                Math.Abs(v.Z) <= Math.Abs(v.W);
+        }
+
         public void DrawMesh(Mesh mesh, Matrix4x4 transform, Bitmap textuure, Bitmap imgBitmap) 
         {
             for (int i = 0; i < mesh.NumberOfFaces; i++)
@@ -89,6 +97,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public void DrawTriangle(Vertex[] triangle, Bitmap texture, Bitmap imgBitmap) 
         {
+            if (IsInsideViewFrustum(triangle[0]) && IsInsideViewFrustum(triangle[1]) && IsInsideViewFrustum(triangle[2]))
+            {
+                ScanTriangle(triangle, texture, imgBitmap);
+                return;
+            }
+
             List<Vertex> vertices = triangle.ToList<Vertex>();
 
             if (ClipPolygonAxis(ref vertices, 0) && ClipPolygonAxis(ref vertices, 1) && ClipPolygonAxis(ref vertices, 2)) 
