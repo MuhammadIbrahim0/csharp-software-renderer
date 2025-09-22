@@ -18,6 +18,9 @@
     <None Update="Resources\icosphere.obj">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Resources\monkey0.obj">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Resources\monkey2.obj">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
