@@ -15,6 +15,11 @@ namespace SoftwareRendering
         private long _previouisTime;
         private float _delta;
         private float _secondsCounter;
+        private float _yRotastion;
+        private float _uniformScaleFactor;
+        private float _rotationSpeed;
+        Bitmap _texture;
+        Mesh _mesh;
 
         private int _pictureSizeX => SharedConstants.PictureSizeX;
         private int _pictureSizeY => SharedConstants.PictureSizeY;
@@ -24,33 +29,25 @@ namespace SoftwareRendering
         public Form1()
         {
             InitializeComponent();
-            long startTime = GetTicks();
-            Bitmap _imgBitmap = GetBitmap();
             pictureBox1.ClientSize = new Size(width: _pictureSizeX, height: _pictureSizeY);
             //_3dStarfield = new _3DStarfield(4000, 64f, 15f);
             //_secondsCounter = 0;
-            Bitmap _texture = new Bitmap("Resources\\bricks.jpg");
-            Mesh _mesh = new Mesh("Resources\\icosphere.obj");
-            ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeX, _pictureSizeY);
-            Vector3 scale = new Vector3(1, 1, 1) * 0.5f;
-            Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(2f);
-            scanLineRasterizer.DrawMesh(_mesh, transform, _texture, _imgBitmap);
-            pictureBox1.Image = (Image)_imgBitmap;
-            long endTime = GetTicks();
-            _delta = (float)((endTime - startTime) / 10000000.0);
-            textBox1.Text = "FPS: " + (1 / (_delta)).ToString();
-            return;
-            scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
-                                                           new Vertex(-1,            -1,      0, new Vector2(0,   0)),
-                                                           new Vertex(1,            -1,     0, new Vector2(1,   0))
-            }, _texture, _imgBitmap);
+            _texture = new Bitmap("Resources\\bricks2.jpg");
+            _mesh = new Mesh("Resources\\monkey0.obj");
+            _yRotastion = 0;
+            _uniformScaleFactor = 0.5f;
+            _rotationSpeed = 0.3f;
+            //scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
+            //                                               new Vertex(-1,            -1,      0, new Vector2(0,   0)),
+            //                                               new Vertex(1,            -1,     0, new Vector2(1,   0))
+            //}, _texture, _imgBitmap);
             //scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(-0.3f,        1,      0, new Vector2(0,   1)),
             //                                               new Vertex(1,            1,      0, new Vector2(1,   1)),
             //                                               new Vertex(1,            -1,     0, new Vector2(1,   0))
             //}, _texture, _imgBitmap);
-            pictureBox1.Image = (Image)_imgBitmap;
+            //pictureBox1.Image = (Image)_imgBitmap;
 
-            //Application.Idle += HandleApplicationIdle;
+            Application.Idle += HandleApplicationIdle;
         }
 
         void HandleApplicationIdle(object sender, EventArgs e)
@@ -61,7 +58,8 @@ namespace SoftwareRendering
         public void UpdateApplication()
         {
             UpdateDeltaTime();
-            UpdateStartfield();
+            UpdateRender();
+            //UpdateStartfield();
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -91,6 +89,17 @@ namespace SoftwareRendering
                 _secondsCounter += _delta;
             }
             _previouisTime = currentTime;
+        }
+
+        private void UpdateRender()
+        {
+            ScanLineRasterizer scanLineRasterizer = new ScanLineRasterizer(_pictureSizeX, _pictureSizeY);
+            Bitmap _imgBitmap = GetBitmap();
+            Vector3 scale = new Vector3(1, 1, 1) * _uniformScaleFactor;
+            Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(_yRotastion);
+            scanLineRasterizer.DrawMesh(_mesh, transform, _texture, _imgBitmap);
+            pictureBox1.Image = (Image)_imgBitmap;
+            _yRotastion += _rotationSpeed;
         }
 
         private void RenderUpdate() 

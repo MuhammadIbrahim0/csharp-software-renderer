@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System;
+using System.Numerics;
 
 namespace SoftwareRendering.Meshes
 {
@@ -43,7 +44,7 @@ namespace SoftwareRendering.Meshes
                         float v = float.Parse(parts[2]);
                         //u = u > 1.0f ? 1 : u;
                         //v = 1.0f - (v > 1.0f ? 1.0f : v);
-                        _textCoords.Add(new Vector2(u,v));
+                        _textCoords.Add(new Vector2(u, v));
                         break;
                     case "vn": // Normal
                         _normals.Add(new Vector4(
@@ -54,26 +55,29 @@ namespace SoftwareRendering.Meshes
                         ));
                         break;
                     case "f": // Face
-                        int[] face = new int[parts.Length - 1];
-                        int[] faceTC = new int[parts.Length - 1];
-                        int[] faceN = new int[parts.Length - 1];
-                        for (int i = 1; i < parts.Length; i++)
+                        for (int i = 0; i < parts.Length - 3; i++)
                         {
-                            // Format: vertexIndex/uvIndex/normalIndex
-                            string[] indices = parts[i].Split('/');
-                            int vIndex = int.Parse(indices[0]) - 1; // OBJ is 1-based
-                            int tcIndex = int.Parse(indices[1]) - 1; // OBJ is 1-based
-                            int nIndex = int.Parse(indices[2]) - 1; // OBJ is 1-based
-                            face[i - 1] = vIndex;
-                            faceTC[i - 1] = tcIndex;
-                            faceN[i - 1] = nIndex;
+                            int[] face = new int[3];
+                            int[] faceTC = new int[3];
+                            int[] faceN = new int[3];
+                            (face[0], faceTC[0], faceN[0]) = GetIndicesData(parts[1]);
+                            (face[1], faceTC[1], faceN[1]) = GetIndicesData(parts[2 + i]);
+                            (face[2], faceTC[2], faceN[2]) = GetIndicesData(parts[3 + i]);
+                            _faces.Add(face);
+                            _faceTextIndex.Add(faceTC);
+                            _faceNormalIndex.Add(faceN);
                         }
-                        _faces.Add(face);
-                        _faceTextIndex.Add(faceTC);
-                        _faceNormalIndex.Add(faceN);
                         break;
                 }
             }
         }
+
+        private (int, int, int) GetIndicesData(string part) {
+            string[] indices = part.Split('/');
+            int vIndex = int.Parse(indices[0]) - 1; // OBJ is 1-based
+            int tcIndex = int.Parse(indices[1]) - 1; // OBJ is 1-based
+            int nIndex = int.Parse(indices[2]) - 1; // OBJ is 1-based}
+            return (vIndex, tcIndex, nIndex);
+        } 
     }
 }
