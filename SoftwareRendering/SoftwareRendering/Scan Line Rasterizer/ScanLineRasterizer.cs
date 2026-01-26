@@ -1,4 +1,4 @@
-﻿using SoftwareRendering.Meshes;
+using SoftwareRendering.Meshes;
 using SoftwareRendering.SharedData;
 using SoftwareRendering.Transform;
 using System.Numerics;
@@ -82,7 +82,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 Math.Abs(v.Z) <= Math.Abs(v.W);
         }
 
-        public void DrawMesh(Mesh mesh, Matrix4x4 transform, Bitmap textuure, Bitmap imgBitmap) 
+        public void DrawMesh(Mesh mesh, Matrix4x4 transform, FastBitmap texture, FastBitmap imgBitmap)
         {
             for (int i = 0; i < mesh.NumberOfFaces; i++)
             {
@@ -91,11 +91,11 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 Vertex v1 = mesh.Vertex(face[0]).Transform(transform, transform);
                 Vertex v2 = mesh.Vertex(face[1]).Transform(transform, transform);
                 Vertex v3 = mesh.Vertex(face[2]).Transform(transform, transform);
-                DrawTriangle(new Vertex[] { v1, v2, v3 }, textuure, imgBitmap);
+                DrawTriangle(new Vertex[] { v1, v2, v3 }, texture, imgBitmap);
             }
         }
 
-        public void DrawTriangle(Vertex[] triangle, Bitmap texture, Bitmap imgBitmap) 
+        public void DrawTriangle(Vertex[] triangle, FastBitmap texture, FastBitmap imgBitmap)
         {
             if (IsInsideViewFrustum(triangle[0]) && IsInsideViewFrustum(triangle[1]) && IsInsideViewFrustum(triangle[2]))
             {
@@ -105,7 +105,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             List<Vertex> vertices = triangle.ToList<Vertex>();
 
-            if (ClipPolygonAxis(ref vertices, 0) && ClipPolygonAxis(ref vertices, 1) && ClipPolygonAxis(ref vertices, 2)) 
+            if (ClipPolygonAxis(ref vertices, 0) && ClipPolygonAxis(ref vertices, 1) && ClipPolygonAxis(ref vertices, 2))
             {
                 for (int i = 1; i < vertices.Count - 1; i++)
                 {
@@ -134,7 +134,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             }
         }
 
-        public void ScanTriangle(Vertex[] triangle, Bitmap texture, Bitmap imgBitmap)
+        public void ScanTriangle(Vertex[] triangle, FastBitmap texture, FastBitmap imgBitmap)
         {
             //Checking if triangles are not facing the camera
             if (IsOnLeft(triangle[0], triangle[1], triangle[2]))
@@ -163,7 +163,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             ScanConvertLine(min, mid, 1 - handedness);
         }
 
-        public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, bool handedness, Bitmap texture, Bitmap bitmap)
+        public void ScanConvertTriangle(Vertex min, Vertex mid, Vertex max, bool handedness, FastBitmap texture, FastBitmap bitmap)
         {
             Gradient textCoordGradient = new Gradient(min, mid, max);
             Edge minToMax = new Edge(textCoordGradient, min, max, 0);
@@ -193,10 +193,23 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             }
         }
 
-        private void DrawScanLine(Edge left, Edge right, int y, Bitmap texture, Bitmap bitmap)
+        private void DrawScanLine(Edge left, Edge right, int y, FastBitmap texture, FastBitmap bitmap)
         {
+            int bitmapWidth = bitmap.Width;
+            int bitmapHeight = bitmap.Height;
+
+            // Bounds check: skip entire scanline if y is out of bounds
+            if (y < 0 || y >= bitmapHeight)
+                return;
+
             int min = (int)MathF.Ceiling(left.X);
             int max = (int)MathF.Ceiling(right.X);
+
+            // Clamp x range to bitmap bounds
+            if (min < 0) min = 0;
+            if (max > bitmapWidth) max = bitmapWidth;
+            if (min >= max) return;
+
             float xPrestep = min - left.X;
 
             float xDist = right.X - left.X;
@@ -210,20 +223,24 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             float depth = left.Depth + (depthStep * xPrestep);
             float lightAmt = left.LightAmt + (lightAmtStep * xPrestep);
 
-            for (int x = min; x < max; x++) 
+            int textureWidth = texture.Width - 1;
+            int textureHeight = texture.Height - 1;
+
+            for (int x = min; x < max; x++)
             {
-                int zBufferindex = x + y * bitmap.Width;
-                
+                int zBufferindex = x + y * bitmapWidth;
+
                 if (depth < _zBuffer[zBufferindex])
                 {
                     float z = 1.0f / oneOverZ;
-                    Vector2 textWrapped = new Vector2(textCoord.X % 1, textCoord.Y % 1);
-                    int srcCoordX = (int)((float)(texture.Width - 1) * (textWrapped.X * z) + 0.5f);
-                    int srcCoordY = (int)((float)(texture.Height - 1) * (textWrapped.Y * z) + 0.5f);
-                    Color surfaceColor = texture.GetPixel(srcCoordX, srcCoordY);
+                    // Proper texture wrapping for negative coordinates
+                    float texU = ((textCoord.X * z) % 1.0f + 1.0f) % 1.0f;
+                    float texV = ((textCoord.Y * z) % 1.0f + 1.0f) % 1.0f;
+                    int srcCoordX = (int)(textureWidth * texU + 0.5f);
+                    int srcCoordY = (int)(textureHeight * texV + 0.5f);
 
-                    Color pixelColor = Color.FromArgb(surfaceColor.A, (int)(surfaceColor.R * lightAmt), (int)(surfaceColor.G * lightAmt), (int)(surfaceColor.B * lightAmt));
-                    bitmap.SetPixel(x, y, pixelColor);
+                    texture.GetPixel(srcCoordX, srcCoordY, out byte r, out byte g, out byte b, out byte a);
+                    bitmap.SetPixel(x, y, (byte)(r * lightAmt), (byte)(g * lightAmt), (byte)(b * lightAmt), a);
                     _zBuffer[zBufferindex] = depth;
                 }
 
