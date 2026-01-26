@@ -10,10 +10,10 @@ namespace SoftwareRendering
     public partial class Form1 : Form
     {
         private _3DStarfield _3dStarfield;
-        private long _previouisTime;
+        private long _previousTime;
         private float _delta;
         private float _secondsCounter;
-        private float _yRotastion;
+        private float _yRotation;
         private float _uniformScaleFactor;
         private float _rotationSpeed;
         private Bitmap _texture;
@@ -36,7 +36,7 @@ namespace SoftwareRendering
             _mesh = new Mesh("Resources\\smoothMonkey2.obj");
             _frameBuffer = new Bitmap(_pictureSizeX, _pictureSizeY, PixelFormat.Format32bppArgb);
             _scanLineRasterizer = new ScanLineRasterizer(_pictureSizeX, _pictureSizeY);
-            _yRotastion = 0;
+            _yRotation = 0;
             _uniformScaleFactor = 0.5f;
             _rotationSpeed = 0.01f;
             //scanLineRasterizer.ScanTriangle(new Vertex[] { new Vertex(0,            1,      0, new Vector2(0.5f,   1)),
@@ -77,10 +77,10 @@ namespace SoftwareRendering
         {
         }
 
-        private void UpdateDeltaTime() 
+        private void UpdateDeltaTime()
         {
             long currentTime = GetTicks();
-            _delta = (float)((currentTime - _previouisTime) / 10000000.0);
+            _delta = (float)((currentTime - _previousTime) / 10000000.0);
             if (_secondsCounter > 1)
             {
                 textBox1.Text = "FPS: " + (1 / (_delta)).ToString();
@@ -90,13 +90,13 @@ namespace SoftwareRendering
             {
                 _secondsCounter += _delta;
             }
-            _previouisTime = currentTime;
+            _previousTime = currentTime;
         }
 
         private void UpdateRender()
         {
             Vector3 scale = new Vector3(1, 1, 1) * _uniformScaleFactor;
-            Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(_yRotastion);
+            Matrix4x4 transform = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(_yRotation);
 
             using (var fastTexture = new FastBitmap(_texture, readOnly: true))
             using (var fastBitmap = new FastBitmap(_frameBuffer))
@@ -107,10 +107,10 @@ namespace SoftwareRendering
             }
 
             pictureBox1.Image = _frameBuffer;
-            _yRotastion += _rotationSpeed;
+            _yRotation += _rotationSpeed;
         }
 
-        private void RenderUpdate() 
+        private void RenderUpdate()
         {
             PreRender();
             Render();
@@ -121,7 +121,7 @@ namespace SoftwareRendering
         {
         }
 
-        private void Render() 
+        private void Render()
         {
             Bitmap _imgBitmap = GetBitmap();
             for (int i = 0; i < _pictureSizeX; i++)
@@ -154,7 +154,7 @@ namespace SoftwareRendering
             return DateTime.Now.Ticks;
         }
 
-        private Bitmap GetBitmap() 
+        private Bitmap GetBitmap()
         {
             return new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppRgb);
             //new Bitmap(width: _pictureSizeX, height: _pictureSizeY, format: PixelFormat.Format32bppArgb);
@@ -173,7 +173,7 @@ namespace SoftwareRendering
                     {
                         texture.SetPixel(x, y, Color.Black);
                     }
-                    else 
+                    else
                     {
                         texture.SetPixel(x, y, Color.White);
                     }

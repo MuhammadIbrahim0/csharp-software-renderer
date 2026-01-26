@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 
 namespace SoftwareRendering.Scan_Line_Rasterizer
 {
@@ -57,10 +57,11 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _lightAmtStep = gradient.LightAmtYStep + gradient.LightAmtXStep * _slope;
         }
 
-        public void Step() 
+        public void Step()
         {
             _x += _slope;
             _textCoord += _textCoordStep;
+            _oneOverZ += _oneOverZStep;
             _depth += _depthStep;
             _lightAmt += _lightAmtStep;
         }

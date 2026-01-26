@@ -1,4 +1,4 @@
-﻿using SoftwareRendering.Transform;
+using SoftwareRendering.Transform;
 using System.Drawing.Drawing2D;
 using System.Numerics;
 using System.Runtime.Intrinsics;
@@ -11,7 +11,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
         private Vector2 _textCoord;
         private Vector4 _normal;
 
-        public float X   
+        public float X
         {
             get { return _pos.X; }
             set { _pos.X = value; }
@@ -67,7 +67,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _normal = normal;
         }
 
-        public Vertex Transform(Matrix4x4 transform) 
+        public Vertex Transform(Matrix4x4 transform)
         {
             return new Vertex(TransformHelper.Transform(_pos, transform), _textCoord, _normal);
         }
@@ -77,9 +77,9 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             return new Vertex(TransformHelper.Transform(_pos, transform), _textCoord, TransformHelper.Transform(_normal, normalTransform));
         }
 
-        public Vertex PrespectiveDivide()
+        public Vertex PerspectiveDivide()
         {
-            return new Vertex(TransformHelper.PrespectiveDivide(_pos), _textCoord, _normal);
+            return new Vertex(TransformHelper.PerspectiveDivide(_pos), _textCoord, _normal);
         }
 
 
@@ -93,7 +93,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         public float GetPosition(int index)
         {
-            switch (index) 
+            switch (index)
             {
                 case 0:
                     return _pos.X;

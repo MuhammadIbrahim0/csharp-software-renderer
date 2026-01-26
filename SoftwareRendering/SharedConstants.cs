@@ -1,4 +1,4 @@
-﻿namespace SharedMetaData
+namespace SharedMetaData
 {
     public class SharedConstants
     {

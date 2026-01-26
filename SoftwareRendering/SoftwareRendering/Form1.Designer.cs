@@ -1,4 +1,4 @@
-﻿namespace SoftwareRendering
+namespace SoftwareRendering
 {
     partial class Form1
     {
@@ -13,9 +13,12 @@
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                Application.Idle -= HandleApplicationIdle;
+                _texture?.Dispose();
+                _frameBuffer?.Dispose();
+                components?.Dispose();
             }
             base.Dispose(disposing);
         }
@@ -34,9 +37,9 @@
             tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
-            // 
+            //
             // tableLayoutPanel1
-            // 
+            //
             tableLayoutPanel1.BackColor = Color.Black;
             tableLayoutPanel1.ColumnCount = 1;
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -51,9 +54,9 @@
             tableLayoutPanel1.Size = new Size(778, 1024);
             tableLayoutPanel1.TabIndex = 0;
             tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
-            // 
+            //
             // pictureBox1
-            // 
+            //
             pictureBox1.Anchor = AnchorStyles.None;
             pictureBox1.Location = new Point(29, 49);
             pictureBox1.Name = "pictureBox1";
@@ -61,9 +64,9 @@
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
             pictureBox1.Click += pictureBox1_Click;
-            // 
+            //
             // textBox1
-            // 
+            //
             textBox1.Anchor = AnchorStyles.None;
             textBox1.BackColor = Color.Black;
             textBox1.ForeColor = Color.White;
@@ -71,9 +74,9 @@
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(150, 31);
             textBox1.TabIndex = 1;
-            // 
+            //
             // Form1
-            // 
+            //
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImageLayout = ImageLayout.Zoom;
