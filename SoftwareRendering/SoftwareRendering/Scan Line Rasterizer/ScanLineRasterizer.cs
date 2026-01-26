@@ -195,8 +195,21 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
         private void DrawScanLine(Edge left, Edge right, int y, FastBitmap texture, FastBitmap bitmap)
         {
+            int bitmapWidth = bitmap.Width;
+            int bitmapHeight = bitmap.Height;
+
+            // Bounds check: skip entire scanline if y is out of bounds
+            if (y < 0 || y >= bitmapHeight)
+                return;
+
             int min = (int)MathF.Ceiling(left.X);
             int max = (int)MathF.Ceiling(right.X);
+
+            // Clamp x range to bitmap bounds
+            if (min < 0) min = 0;
+            if (max > bitmapWidth) max = bitmapWidth;
+            if (min >= max) return;
+
             float xPrestep = min - left.X;
 
             float xDist = right.X - left.X;
@@ -212,7 +225,6 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
 
             int textureWidth = texture.Width - 1;
             int textureHeight = texture.Height - 1;
-            int bitmapWidth = bitmap.Width;
 
             for (int x = min; x < max; x++)
             {

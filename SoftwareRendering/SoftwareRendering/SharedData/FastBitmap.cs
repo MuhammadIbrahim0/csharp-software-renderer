@@ -68,6 +68,21 @@ namespace SoftwareRendering.SharedData
             a = pixel[3];
         }
 
+        public void Clear(byte r = 0, byte g = 0, byte b = 0, byte a = 255)
+        {
+            // Create a 4-byte pattern for the clear color (BGRA)
+            uint clearColor = (uint)(b | (g << 8) | (r << 16) | (a << 24));
+
+            for (int y = 0; y < _height; y++)
+            {
+                uint* row = (uint*)(_scan0 + y * _stride);
+                for (int x = 0; x < _width; x++)
+                {
+                    row[x] = clearColor;
+                }
+            }
+        }
+
         public void Dispose()
         {
             if (_bitmapData != null)
