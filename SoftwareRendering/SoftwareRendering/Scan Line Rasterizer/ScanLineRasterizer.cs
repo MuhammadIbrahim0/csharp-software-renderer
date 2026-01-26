@@ -17,7 +17,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             ClearZBuffer();
         }
 
-        public void ClearZBuffer() 
+        public void ClearZBuffer()
         {
             for (int i = 0; i < _zBuffer.Length; i++)
             {
@@ -71,7 +71,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 previousInside = currenrtInside;
             }
 
-            return result; 
+            return result;
         }
 
         public bool IsInsideViewFrustum(Vertex v)
@@ -120,7 +120,7 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             _scanBuffer[coordY * 2 + 1] = maxX;
         }
 
-        public void FillShape(Bitmap bitmap, int minY, int maxY) 
+        public void FillShape(Bitmap bitmap, int minY, int maxY)
         {
             for (int y = minY; y <= maxY; y++)
             {
@@ -142,12 +142,12 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
                 return;
             }
 
-            Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransfrom(
+            Matrix4x4 screenSpaceTransform = TransformHelper.InitScreenSpaceTransform(
                 halfWidth: ((float)SharedConstants.PictureSizeX - 1.0f) / 2.0f,
-                halfHight: ((float)SharedConstants.PictureSizeY - 1.0f) / 2.0f);
-            Vertex[] screenSpaceTriangle = new Vertex[] { triangle[0].Transform(screenSpaceTransform).PrespectiveDivide(),
-            triangle[1].Transform(screenSpaceTransform).PrespectiveDivide(),
-            triangle[2].Transform(screenSpaceTransform).PrespectiveDivide()};
+                halfHeight: ((float)SharedConstants.PictureSizeY - 1.0f) / 2.0f);
+            Vertex[] screenSpaceTriangle = new Vertex[] { triangle[0].Transform(screenSpaceTransform).PerspectiveDivide(),
+            triangle[1].Transform(screenSpaceTransform).PerspectiveDivide(),
+            triangle[2].Transform(screenSpaceTransform).PerspectiveDivide()};
             Array.Sort(screenSpaceTriangle, (v1, v2) => v1.Y.CompareTo(v2.Y));
             Vertex max = screenSpaceTriangle[2];
             Vertex mid = screenSpaceTriangle[1];
@@ -256,10 +256,10 @@ namespace SoftwareRendering.Scan_Line_Rasterizer
             //Calculates Signed Area of Parallelogram formed by lineStart => lineEnd and lineStart => point
             float crossProduct = (lineEnd.X - lineStart.X) * (point.Y - lineStart.Y)
                                - (lineEnd.Y - lineStart.Y) * (point.X - lineStart.X);
-            return crossProduct >= 0; 
+            return crossProduct >= 0;
         }
 
-        private void ScanConvertLine(Vertex minYVertex, Vertex maxYVertex, int handedness) 
+        private void ScanConvertLine(Vertex minYVertex, Vertex maxYVertex, int handedness)
         {
             int yStart  = (int)MathF.Ceiling(minYVertex.Y);
             int yEnd    = (int)MathF.Ceiling(maxYVertex.Y);

@@ -1,14 +1,14 @@
-﻿using SoftwareRendering.Scan_Line_Rasterizer;
+using SoftwareRendering.Scan_Line_Rasterizer;
 using System.Numerics;
 
 namespace SoftwareRendering.Transform
 {
     public static class TransformHelper
     {
-        public static Matrix4x4 InitScreenSpaceTransfrom(float halfWidth, float halfHight) 
+        public static Matrix4x4 InitScreenSpaceTransform(float halfWidth, float halfHeight)
         {
             return new Matrix4x4(m11: halfWidth, m12: 0,           m13: 0,     m14: halfWidth - 0.5f,
-                                 m21: 0,         m22: -halfHight,   m23: 0,     m24: halfHight - 0.5f,
+                                 m21: 0,         m22: -halfHeight,  m23: 0,     m24: halfHeight - 0.5f,
                                  m31: 0,         m32: 0,           m33: 1,     m34: 0,
                                  m41: 0,         m42: 0,           m43: 0,     m44: 1);
         }
@@ -23,7 +23,7 @@ namespace SoftwareRendering.Transform
                 );
         }
 
-        public static Vector4 PrespectiveDivide(Vector4 vector)
+        public static Vector4 PerspectiveDivide(Vector4 vector)
         {
             return new Vector4(vector.X / vector.W, vector.Y / vector.W, vector.Z / vector.W, vector.W);
         }
